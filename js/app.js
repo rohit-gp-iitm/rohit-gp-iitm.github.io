@@ -25,6 +25,7 @@
 
   const Charts = global.FeasibCharts;
   const Storage = global.FeasibStorage;
+  const XlsxExport = global.FeasibXlsx;
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -387,10 +388,20 @@
     updateRupeeEquivalents(inputs);
     syncSandboxSliders(inputs, financials);
     renderBanner(state.currentResult);
+    updatePrintHeader(state.currentResult);
     renderInsightsTab(state.currentResult);
     renderCreditTab(state.currentResult);
     refreshCompareSelectors();
     renderComparison();
+  }
+
+  function updatePrintHeader(res) {
+    const titleEl = document.getElementById('print-report-title');
+    const metaEl = document.getElementById('print-report-meta');
+    if (titleEl) titleEl.textContent = res.title;
+    if (metaEl) {
+      metaEl.textContent = `Location: ${res.locationProfile.displayName} (${res.locationProfile.archetypeLabel}) · Provenance: ${res.locationProfile.provenance.sourceLabel} · Score: ${res.scoring.active.total}/100 · Generated: ${new Date().toLocaleDateString('en-IN')}`;
+    }
   }
 
   function updateRupeeEquivalents(inputs) {
@@ -1097,6 +1108,25 @@
     announce('Downloaded financial assumptions CSV.');
   }
 
+  function exportExcelWorkbook() {
+    const res = state.currentResult;
+    if (!res || !XlsxExport) return;
+    const bytes = XlsxExport.exportFeasibilityWorkbook(res, state.history);
+    const slug = res.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'feasibility-report';
+    downloadTextFile(
+      `${slug}.xlsx`,
+      bytes,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    announce(`Downloaded 7-sheet Excel workbook (${slug}.xlsx).`);
+  }
+
+  function exportPdfReport() {
+    if (state.currentResult) updatePrintHeader(state.currentResult);
+    announce('Opening Print view — choose "Save as PDF" as the destination.');
+    setTimeout(() => window.print(), 120);
+  }
+
   function applyPresetValue(val) {
     if (!val) return;
     document.querySelectorAll('[data-quick-preset]').forEach((b) => {
@@ -1126,7 +1156,10 @@
     const THEME_KEY = 'feasib_theme_v1';
     const order = ['auto', 'light', 'dark'];
     const labels = { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark' };
-    const btn = document.getElementById('btn-theme-toggle');
+    const buttons = [
+      document.getElementById('btn-theme-toggle'),
+      document.getElementById('btn-theme-toggle-landing')
+    ].filter(Boolean);
     let current = 'auto';
     try {
       const saved = global.localStorage.getItem(THEME_KEY);
@@ -1137,17 +1170,42 @@
       current = mode;
       if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', mode);
-      if (btn) btn.textContent = labels[mode];
+      buttons.forEach((b) => { b.textContent = labels[mode]; });
       try { global.localStorage.setItem(THEME_KEY, mode); } catch { /* ignore */ }
     };
     applyTheme(current);
-    if (btn) {
+    buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = order[(order.indexOf(current) + 1) % order.length];
         applyTheme(next);
         announce(`Switched ${labels[next]}.`, false);
       });
+    });
+  }
+
+  function enterWorkspace(targetTabId = 'tab-inputs') {
+    const landing = document.getElementById('landing-screen');
+    const shell = document.getElementById('workspace-shell');
+    if (landing) landing.hidden = true;
+    if (shell) shell.hidden = false;
+    const tab = document.getElementById(targetTabId);
+    if (tab) activateTab(tab);
+    const main = document.getElementById('main-content');
+    if (main) main.focus({ preventScroll: false });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function returnToLanding() {
+    const landing = document.getElementById('landing-screen');
+    const shell = document.getElementById('workspace-shell');
+    if (shell) shell.hidden = true;
+    if (landing) landing.hidden = false;
+    const title = document.getElementById('landing-title');
+    if (title) {
+      title.setAttribute('tabindex', '-1');
+      title.focus();
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   // ---------- 10. Event Wiring ----------
@@ -1164,6 +1222,15 @@
     state.compareIdB = 'ref-c3-chengalpattu';
     evaluateAndRender();
     renderHistoryTable();
+
+    // Landing screen & Overview navigation
+    document.getElementById('btn-start-app').addEventListener('click', () => enterWorkspace('tab-inputs'));
+    document.getElementById('btn-start-compare').addEventListener('click', () => enterWorkspace('tab-compare'));
+    document.getElementById('btn-back-landing').addEventListener('click', returnToLanding);
+    document.getElementById('btn-landing-backtest').addEventListener('click', () => {
+      renderBacktestResults();
+      document.getElementById('dialog-backtest').showModal();
+    });
 
     // Express vs Detailed Density Toggle
     const densityBtn = document.getElementById('btn-density-toggle');
@@ -1335,8 +1402,11 @@
       announce('Reset model to Tier-2 default template.');
     });
 
-    // Print / Exports / Prompt Copy
-    document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+    // Print / PDF / Multi-sheet Excel / Markdown / CSV / Prompt Copy
+    document.getElementById('btn-print-report').addEventListener('click', exportPdfReport);
+    document.getElementById('btn-export-pdf-end').addEventListener('click', exportPdfReport);
+    document.getElementById('btn-export-xlsx-verdict').addEventListener('click', exportExcelWorkbook);
+    document.getElementById('btn-export-xlsx-end').addEventListener('click', exportExcelWorkbook);
     document.getElementById('btn-export-markdown').addEventListener('click', exportMarkdownReport);
     document.getElementById('btn-export-csv').addEventListener('click', exportFinancialCSV);
     document.getElementById('btn-copy-ai-prompt').addEventListener('click', async () => {

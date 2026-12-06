@@ -9,6 +9,7 @@
   <script defer src="./js/engines.js"></script>
   <script defer src="./js/charts.js"></script>
   <script defer src="./js/storage.js"></script>
+  <script defer src="./js/xlsx-export.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body>
@@ -26,14 +27,96 @@
     </div>
   </div>
 
+  <!-- LANDING PAGE SCREEN -->
+  <section id="landing-screen" class="landing-screen" aria-labelledby="landing-title">
+    <div class="landing-shell">
+      <header class="landing-header">
+        <p class="eyebrow">MBA Comparative Feasibility &amp; Credit Advisory Project</p>
+        <div class="landing-top-actions">
+          <button type="button" id="btn-theme-toggle-landing" class="btn btn-secondary btn-sm" aria-label="Switch color theme">Theme: Auto</button>
+        </div>
+      </header>
+
+      <div class="landing-hero card">
+        <div class="landing-badge-row">
+          <span class="badge badge-neutral">Location-Agnostic Framework</span>
+          <span class="badge badge-success">3 Completed Case Studies Pre-Loaded</span>
+          <span class="badge badge-neutral">PDF &amp; 7-Sheet Excel Export</span>
+        </div>
+        <h1 id="landing-title">AI-Enabled Location-Agnostic Business Feasibility &amp; Credit Advisory Dashboard</h1>
+        <p class="landing-lead">
+          Evaluate whether a restaurant, café, cloud kitchen, or retail concept is financially viable in <strong>any Indian city, locality, or PIN code</strong>. Built from three empirical and illustrative MBA comparative studies, this decision-support tool pairs locality-specific market assumptions with deterministic financial modeling, weighted feasibility scoring, and Indian MSME credit-scheme screening.
+        </p>
+
+        <div class="landing-cta-row">
+          <button type="button" id="btn-start-app" class="btn btn-primary btn-lg">
+            Start Feasibility Analysis →
+          </button>
+          <button type="button" id="btn-start-compare" class="btn btn-secondary btn-lg">
+            Compare Case Studies
+          </button>
+          <button type="button" id="btn-landing-backtest" class="btn btn-secondary btn-lg">
+            Verify 6 Case Back-Tests
+          </button>
+        </div>
+      </div>
+
+      <div class="landing-pillars" aria-label="Framework Workflow Overview">
+        <article class="card pillar-card">
+          <span class="pillar-num" aria-hidden="true">01</span>
+          <h2>Location-Agnostic Inputs</h2>
+          <p>Select curated case localities or enter any new city, town, or PIN code. Missing rent, wage, ticket, and deposit assumptions auto-assemble with explicit provenance tags.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-num" aria-hidden="true">02</span>
+          <h2>Financial &amp; DSCR Engine</h2>
+          <p>Models revenue (Bill × Covers or raw POS run-rate), operating &amp; cash break-even, 7-year monthly-EMI debt schedules, Year-1 PAT, DSCR, and 8 stress scenarios.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-num" aria-hidden="true">03</span>
+          <h2>5-Factor Score &amp; Credit</h2>
+          <p>Scores Demand (30%), Competition (25%), Financial Feasibility (20%), Skill Match (15%), and Risk (10%), and screens PMEGP, PMMY/MUDRA, CGTMSE, and Stand-Up India rules.</p>
+        </article>
+        <article class="card pillar-card">
+          <span class="pillar-num" aria-hidden="true">04</span>
+          <h2>History, PDF &amp; Excel</h2>
+          <p>Saves every run to persistent browser history for side-by-side comparison and exports consulting reports as printable PDFs or multi-sheet Excel (`.xlsx`) workbooks.</p>
+        </article>
+      </div>
+
+      <article class="card landing-cases-card">
+        <h2>Pre-Loaded Comparative Studies &amp; Validation Benchmarks</h2>
+        <div class="landing-cases-grid">
+          <div class="case-mini">
+            <strong>Case 1: Srikakulam vs. Chennai</strong>
+            <span>Inter-city scale, capex (₹30L vs ₹51L), and score contrast (81 vs 76).</span>
+          </div>
+          <div class="case-mini">
+            <strong>Case 2: Koramangala (Bengaluru) vs. Anna Nagar</strong>
+            <span>Partial POS records (₹45,389/day) vs. ₹185/sq.ft Anna Nagar benchmark (75 vs 78).</span>
+          </div>
+          <div class="case-mini">
+            <strong>Case 3: Anna Nagar vs. Chengalpattu Town</strong>
+            <span>Established metro high-street vs. NH32–GST district-town economics (75 vs 76).</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- WORKSPACE SHELL (SHOWN AFTER CLICKING START) -->
+  <div id="workspace-shell" hidden>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-block">
-        <p class="eyebrow">MBA Feasibility &amp; Credit Advisory · Static Client-Side App</p>
+        <p class="eyebrow">MBA Feasibility &amp; Credit Advisory · Interactive Dashboard</p>
         <h1 id="page-title">Location-Agnostic Business Feasibility Dashboard</h1>
         <p class="subtitle">Select a preset or plug in partial inputs for any Indian locality to model revenue, break-even, DSCR, 5-factor feasibility scores, and MSME credit pathways.</p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btn-back-landing" class="btn btn-secondary">
+          ← Project Overview
+        </button>
         <button type="button" id="btn-theme-toggle" class="btn btn-secondary" aria-label="Switch color theme">
           Theme: Auto
         </button>
@@ -41,7 +124,7 @@
           Verify Back-Tests (6)
         </button>
         <button type="button" id="btn-print-report" class="btn btn-secondary">
-          Print / Save PDF
+          Export PDF
         </button>
         <button type="button" id="btn-save-history-top" class="btn btn-primary">
           Analyze &amp; Save Run
@@ -522,8 +605,9 @@
               <h2>Executive Feasibility Verdict</h2>
               <div class="verdict-actions">
                 <button type="button" id="btn-copy-ai-prompt" class="btn btn-secondary btn-sm">Copy Grounded AI Prompt</button>
-                <button type="button" id="btn-export-markdown" class="btn btn-secondary btn-sm">Download Report (.md)</button>
-                <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Download Financials (.csv)</button>
+                <button type="button" id="btn-export-xlsx-verdict" class="btn btn-accent btn-sm">Export Excel (.xlsx · 7 Sheets)</button>
+                <button type="button" id="btn-export-markdown" class="btn btn-secondary btn-sm">Download (.md)</button>
+                <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Download (.csv)</button>
               </div>
             </div>
             <p id="insights-verdict" class="verdict-text"></p>
@@ -832,6 +916,42 @@
         </div>
       </section>
     </div>
+    <!-- Print-Only Executive Header -->
+    <div id="print-only-header" class="print-only-header">
+      <p class="eyebrow">MBA Project Feasibility &amp; Credit Advisory Report</p>
+      <h2 id="print-report-title">Feasibility Report</h2>
+      <p id="print-report-meta"></p>
+    </div>
+
+    <!-- Final Export Bar at the End of the Dashboard -->
+    <section class="card export-end-card" id="export-end-card" aria-labelledby="export-end-title">
+      <div class="export-end-inner">
+        <div>
+          <p class="eyebrow">Final Step · Consulting Report Export</p>
+          <h2 id="export-end-title">Export Full Feasibility Report (PDF or Multi-Sheet Excel)</h2>
+          <p class="helper-note">
+            Download the active analysis as a printable multi-page <strong>PDF Report</strong> (select <em>Save as PDF</em> in the print window) or as a structured <strong>7-sheet Excel Workbook (.xlsx)</strong> containing separate tabs for Executive Summary, Assumptions &amp; Provenance, Financial P&amp;L, Capex &amp; Loan Schedule, Stress Scenarios, AI Score &amp; Credit Advisory, and Saved History.
+          </p>
+          <div class="sheet-pills" aria-label="Included Excel Worksheets">
+            <span class="badge badge-neutral">1. Executive_Summary</span>
+            <span class="badge badge-neutral">2. Assumptions_Inputs</span>
+            <span class="badge badge-neutral">3. Financial_PnL</span>
+            <span class="badge badge-neutral">4. Capex_Loan_Schedule</span>
+            <span class="badge badge-neutral">5. Scenarios_Sensitivity</span>
+            <span class="badge badge-neutral">6. Score_Credit_Advisory</span>
+            <span class="badge badge-neutral">7. Saved_History</span>
+          </div>
+        </div>
+        <div class="export-end-actions">
+          <button type="button" id="btn-export-pdf-end" class="btn btn-primary btn-lg">
+            Export PDF Report
+          </button>
+          <button type="button" id="btn-export-xlsx-end" class="btn btn-accent btn-lg">
+            Export Excel (.xlsx · 7 Sheets)
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -839,6 +959,7 @@
       <strong>Disclaimer &amp; Governance:</strong> Preliminary academic decision-support prototype. Deterministic client-side calculations only (no backend). Benchmark estimates (Classes c–e) do not replace property quotes, field surveys, DPRs, or bank credit sanction.
     </p>
   </footer>
+  </div><!-- /#workspace-shell -->
 
   <!-- MODAL 1: AUTOMATED BACK-TEST VERIFICATION -->
   <dialog id="dialog-backtest" closedby="any" aria-labelledby="backtest-title">
