@@ -576,10 +576,10 @@
     for (const s of fin.scenarios) {
       scenBody.appendChild(el('tr', { className: s.label === 'Base Case' ? 'row-highlight' : '' }, [
         el('th', { scope: 'row', 'dataset.value': s.label, textContent: s.label }),
-        el('td', { className: 'num', 'dataset.value': s.operatingSurplusAnnual, textContent: fmtL(s.operatingSurplusAnnual) }),
-        el('td', { className: 'num', 'dataset.value': s.pat, textContent: fmtL(s.pat) }),
-        el('td', { className: 'num', 'dataset.value': s.monthlyBreakEven ?? 9999, textContent: fmtL(s.monthlyBreakEven) }),
-        el('td', { className: 'num', 'dataset.value': s.dscr ?? 999, textContent: s.dscr !== null ? `${s.dscr}x` : 'N/A' })
+        el('td', { className: 'num', 'dataset.label': 'Op. Surplus (₹L)', 'dataset.value': s.operatingSurplusAnnual, textContent: fmtL(s.operatingSurplusAnnual) }),
+        el('td', { className: 'num', 'dataset.label': 'PAT (₹L)', 'dataset.value': s.pat, textContent: fmtL(s.pat) }),
+        el('td', { className: 'num', 'dataset.label': 'BE/Mo (₹L)', 'dataset.value': s.monthlyBreakEven ?? 9999, textContent: fmtL(s.monthlyBreakEven) }),
+        el('td', { className: 'num', 'dataset.label': 'DSCR', 'dataset.value': s.dscr ?? 999, textContent: s.dscr !== null ? `${s.dscr}x` : 'N/A' })
       ]));
     }
 
@@ -589,11 +589,11 @@
     for (const yr of fin.loanSchedule.yearly) {
       loanBody.appendChild(el('tr', {}, [
         el('th', { scope: 'row', textContent: `Year ${yr.year}` }),
-        el('td', { className: 'num', textContent: fmtL(yr.opening) }),
-        el('td', { className: 'num', textContent: fmtL(yr.interest) }),
-        el('td', { className: 'num', textContent: fmtL(yr.principal) }),
-        el('td', { className: 'num', textContent: fmtL(yr.emiTotal) }),
-        el('td', { className: 'num', textContent: fmtL(yr.closing) })
+        el('td', { className: 'num', 'dataset.label': 'Opening Balance', textContent: fmtL(yr.opening) }),
+        el('td', { className: 'num', 'dataset.label': 'Annual Interest', textContent: fmtL(yr.interest) }),
+        el('td', { className: 'num', 'dataset.label': 'Principal Repaid', textContent: fmtL(yr.principal) }),
+        el('td', { className: 'num', 'dataset.label': 'Total Debt Service', textContent: fmtL(yr.emiTotal) }),
+        el('td', { className: 'num', 'dataset.label': 'Closing Balance', textContent: fmtL(yr.closing) })
       ]));
     }
 
@@ -826,9 +826,9 @@
       }
       tbody.appendChild(el('tr', {}, [
         el('th', { scope: 'row', textContent: metric }),
-        el('td', { className: 'num', textContent: vA }),
-        el('td', { className: 'num', textContent: vB }),
-        el('td', { className: diffClass, textContent: diffText })
+        el('td', { className: 'num', 'dataset.label': `A: ${runA.locationProfile.city}`, textContent: vA }),
+        el('td', { className: 'num', 'dataset.label': `B: ${runB.locationProfile.city}`, textContent: vB }),
+        el('td', { className: diffClass, 'dataset.label': 'Difference (A − B)', textContent: diffText })
       ]));
     }
   }
@@ -901,18 +901,18 @@
       });
 
       tbody.appendChild(el('tr', {}, [
-        el('td', { 'dataset.value': run.createdAt, textContent: dateStr }),
         el('th', { scope: 'row', 'dataset.value': run.title }, [
           badge,
           ' ',
           run.title
         ]),
-        el('td', { 'dataset.value': run.locationProfile.displayName, textContent: run.locationProfile.displayName }),
-        el('td', { className: 'num', 'dataset.value': run.financials.monthlyRevenue, textContent: fmtL(run.financials.monthlyRevenue) }),
-        el('td', { className: 'num', 'dataset.value': run.financials.operatingSurplusAnnual, textContent: fmtL(run.financials.operatingSurplusAnnual) }),
-        el('td', { className: 'num', 'dataset.value': run.financials.totalProjectCost, textContent: fmtL(run.financials.totalProjectCost) }),
-        el('td', { className: 'num', 'dataset.value': run.scoring.active.total, textContent: `${run.scoring.active.total}/100` }),
-        el('td', {}, [el('div', { className: 'row-actions' }, [btnLoad, btnSetA, btnSetB, btnDelete])])
+        el('td', { 'dataset.label': 'Saved Date', 'dataset.value': run.createdAt, textContent: dateStr }),
+        el('td', { 'dataset.label': 'Location', 'dataset.value': run.locationProfile.displayName, textContent: run.locationProfile.displayName }),
+        el('td', { className: 'num', 'dataset.label': 'Rev/Mo', 'dataset.value': run.financials.monthlyRevenue, textContent: fmtL(run.financials.monthlyRevenue) }),
+        el('td', { className: 'num', 'dataset.label': 'Surplus/Yr', 'dataset.value': run.financials.operatingSurplusAnnual, textContent: fmtL(run.financials.operatingSurplusAnnual) }),
+        el('td', { className: 'num', 'dataset.label': 'Project Cost', 'dataset.value': run.financials.totalProjectCost, textContent: fmtL(run.financials.totalProjectCost) }),
+        el('td', { className: 'num', 'dataset.label': 'Score', 'dataset.value': run.scoring.active.total, textContent: `${run.scoring.active.total}/100` }),
+        el('td', { className: 'actions-cell', 'dataset.label': 'Actions' }, [el('div', { className: 'row-actions' }, [btnLoad, btnSetA, btnSetB, btnDelete])])
       ]));
     }
   }
@@ -1208,9 +1208,26 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function initTabScrollHints() {
+    const scroller = document.querySelector('.tablist-scroller');
+    if (!scroller || CSS.supports('animation-timeline', 'scroll()')) return;
+    if (typeof IntersectionObserver !== 'function') return;
+    const first = scroller.firstElementChild;
+    const last = scroller.lastElementChild;
+    if (!first || !last) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        scroller.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+      }
+    }, { root: scroller, threshold: 1, rootMargin: '1px' });
+    observer.observe(first);
+    observer.observe(last);
+  }
+
   // ---------- 10. Event Wiring ----------
   function wireEvents() {
     initThemeSwitcher();
+    initTabScrollHints();
     initFormValidation();
     populateLocationSelect();
 

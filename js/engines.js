@@ -914,7 +914,7 @@
       const verdict = `For "${inputs.projectName}" in ${profile.displayName} (${profile.archetypeLabel}), the model projects ₹${fin.monthlyRevenue} L/month revenue, ₹${fin.operatingSurplusAnnual} L/year operating surplus (${fin.ebitdaMarginPct}% EBITDA margin), and an operating break-even of ₹${fin.monthlyBreakEven ?? 'N/A'} L/month (${fin.breakEvenPctOfSales ?? 'N/A'}% of sales). On ₹${fin.totalProjectCost} L project cost (₹${fin.debtAmount} L debt), indicative Year-1 PAT is ₹${fin.pat} L with ${fin.dscr ?? 'N/A'}x DSCR. Feasibility score: ${scoring.active.total}/100 (${scoring.band}; Location-Only Score: ${scoring.locationOnlyNormalized}/100).`;
 
       const groundedPrompt = [
-        'You are an MBA business feasibility & MSME credit advisor. Use ONLY the validated JSON figures below—do not invent rents, costs, competitors, or scheme limits.',
+        'You are an EMBA business feasibility & MSME credit advisor. Use ONLY the validated JSON figures below—do not invent rents, costs, competitors, or scheme limits.',
         '',
         JSON.stringify({
           project: inputs.projectName,

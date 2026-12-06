@@ -258,7 +258,7 @@
       catchmentSummary: 'Dense established residential & commercial neighborhood with families, shoppers, students, and destination diners.',
       consumerHypothesis: 'Broad choice across South Indian, North Indian, multi-cuisine, Arabian/grill, café, and premium family dining.',
       sourceType: 'benchmark',
-      sourceLabel: 'MBA Project Case 2/3 Anna Nagar Benchmark (2nd Avenue)',
+      sourceLabel: 'EMBA Project Case 2/3 Anna Nagar Benchmark (2nd Avenue)',
       sourceDate: '2026-08',
       confidence: 'Medium'
     },
@@ -328,7 +328,7 @@
       catchmentSummary: 'District-town households, commuters, traders, students, and NH32 highway travellers (distinct from Mahindra World City).',
       consumerHypothesis: 'Prioritizes familiar Tamil meals, tiffin, biryani, parotta, Chettinad-style value combos, and highway parking.',
       sourceType: 'benchmark',
-      sourceLabel: 'MBA Project Case 3 Chengalpattu Planning Model',
+      sourceLabel: 'EMBA Project Case 3 Chengalpattu Planning Model',
       sourceDate: '2026-09',
       confidence: 'Low-Medium (illustrative demand + wide rent range)'
     },
@@ -363,7 +363,7 @@
       catchmentSummary: 'Regional town catchment with local families, students, government/private employees.',
       consumerHypothesis: 'Value-focused family dining, Andhra meals/biryani, growing online delivery adoption.',
       sourceType: 'illustrative',
-      sourceLabel: 'MBA Project Case 1 Srikakulam Scenario',
+      sourceLabel: 'EMBA Project Case 1 Srikakulam Scenario',
       sourceDate: '2026-07',
       confidence: 'Low (illustrative scenario)'
     },
@@ -398,7 +398,7 @@
       catchmentSummary: 'Diverse urban metropolitan catchment with high purchasing power and high fixed costs.',
       consumerHypothesis: 'Broad multi-cuisine & premium casual dining with strong online aggregator penetration.',
       sourceType: 'illustrative',
-      sourceLabel: 'MBA Project Case 1 Chennai Scenario',
+      sourceLabel: 'EMBA Project Case 1 Chennai Scenario',
       sourceDate: '2026-07',
       confidence: 'Low (illustrative scenario)'
     },

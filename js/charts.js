@@ -35,8 +35,8 @@
     ];
 
     const total = Math.max(rev, segments.reduce((s, x) => s + x.val, 0));
-    const width = 640;
-    const height = 176;
+    const width = 560;
+    const height = 56;
     const svg = svgEl('svg', {
       viewBox: `0 0 ${width} ${height}`,
       role: 'img',
@@ -44,10 +44,10 @@
     });
     svg.appendChild(svgEl('title', {}, `Monthly Revenue Allocation (₹${fin.monthlyRevenue} L/mo)`));
 
-    const barX = 12;
-    const barY = 22;
-    const barW = width - 24;
-    const barH = 38;
+    const barX = 2;
+    const barY = 8;
+    const barW = width - 4;
+    const barH = 40;
 
     svg.appendChild(svgEl('rect', {
       x: barX, y: barY, width: barW, height: barH, rx: 8,
@@ -67,10 +67,10 @@
           const pct = Math.round((seg.val / total) * 100);
           svg.appendChild(svgEl('text', {
             x: cursor + segW / 2,
-            y: barY + 24,
+            y: barY + 25,
             'text-anchor': 'middle',
             fill: '#ffffff',
-            'font-size': '11.5',
+            'font-size': '13',
             'font-weight': '700'
           }, `${pct}%`));
         }
@@ -78,18 +78,23 @@
       }
     });
 
-    segments.forEach((seg, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const lx = 12 + col * 314;
-      const ly = 86 + row * 28;
-      svg.appendChild(svgEl('rect', { x: lx, y: ly - 10, width: 12, height: 12, rx: 3, fill: seg.color }));
-      svg.appendChild(svgEl('text', {
-        x: lx + 18, y: ly, fill: 'currentColor', 'font-size': '12'
-      }, `${seg.label}: ₹${seg.val.toFixed(2)} L (${((seg.val / rev) * 100).toFixed(1)}%)`));
-    });
-
     container.appendChild(svg);
+
+    // Accessible responsive HTML legend stays native readable text on 320px+ mobile viewports
+    const legend = document.createElement('ul');
+    legend.className = 'chart-legend-grid';
+    for (const seg of segments) {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'legend-swatch';
+      swatch.style.backgroundColor = seg.color;
+      swatch.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = `${seg.label}: ₹${seg.val.toFixed(2)} L (${((seg.val / rev) * 100).toFixed(1)}%)`;
+      li.append(swatch, txt);
+      legend.appendChild(li);
+    }
+    container.appendChild(legend);
   }
 
   function renderBreakEvenChart(container, fin) {
@@ -216,9 +221,9 @@
   function renderScenarioChart(container, fin) {
     container.replaceChildren();
     const scenarios = fin.scenarios;
-    const width = 640;
-    const rowH = 30;
-    const pad = { top: 18, right: 68, bottom: 18, left: 230 };
+    const width = 560;
+    const rowH = 32;
+    const pad = { top: 16, right: 64, bottom: 16, left: 205 };
     const height = pad.top + pad.bottom + scenarios.length * rowH;
     const plotW = width - pad.left - pad.right;
 
@@ -241,31 +246,35 @@
       stroke: 'var(--text-muted)', 'stroke-width': 1
     }));
 
+    const shortLabel = (lbl) => lbl
+      .replace('Combined Stress (-15% Rev, +15% Rent, +3pp Food)', 'Combined Stress (-15%R/+15%Rent)')
+      .replace('Conservative (-15% Rev, +3pp Food)', 'Conservative (-15%R, +3ppF)');
+
     scenarios.forEach((s, i) => {
       const y = pad.top + i * rowH;
       const isBase = s.label === 'Base Case';
       svg.appendChild(svgEl('text', {
-        x: pad.left - 8, y: y + 16,
+        x: pad.left - 8, y: y + 17,
         'text-anchor': 'end',
         fill: isBase ? 'currentColor' : 'var(--text-muted)',
-        'font-size': '11',
+        'font-size': '11.5',
         'font-weight': isBase ? '700' : '500'
-      }, s.label));
+      }, shortLabel(s.label)));
 
       const val = s.operatingSurplusAnnual;
       const barX = val >= 0 ? zeroX : scaleX(val);
       const barW = Math.max(3, Math.abs(scaleX(val) - zeroX));
       svg.appendChild(svgEl('rect', {
-        x: barX, y: y + 5, width: barW, height: 16, rx: 3,
+        x: barX, y: y + 5, width: barW, height: 17, rx: 3,
         fill: val < 0 ? '#dc2626' : isBase ? '#2563eb' : '#0ea5e9'
       }));
 
       svg.appendChild(svgEl('text', {
         x: val >= 0 ? barX + barW + 6 : barX - 6,
-        y: y + 17,
+        y: y + 18,
         'text-anchor': val >= 0 ? 'start' : 'end',
         fill: 'currentColor',
-        'font-size': '11',
+        'font-size': '11.5',
         'font-weight': isBase ? '700' : '600'
       }, `₹${val.toFixed(1)}L`));
     });

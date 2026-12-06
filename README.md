@@ -1,6 +1,8 @@
 # AI-Enabled Location-Agnostic Business Feasibility & Credit Advisory Framework
 
-**MBA Project — Feasibility Analysis, Location Intelligence & MSME Credit Decision-Support Tool**
+**EMBA Project — DoMS, Indian Institute of Technology Madras**
+- **Student:** Rohit Gandupalli (Roll No: `MS25W052`)
+- **Faculty Guide:** Dr. Arun Kumar G, DoMS, Indian Institute of Technology Madras
 
 This project standardizes multi-location business feasibility evaluation into an interactive decision-support framework. Built upon three completed comparative restaurant/café feasibility studies, the application enables entrepreneurs, consultants, and evaluators to plug in business assumptions for any city, district, locality, or PIN code and obtain location-specific financial projections, sensitivity scenarios, a weighted feasibility score, side-by-side location comparisons, and indicative Indian MSME credit advisory.
 
@@ -20,7 +22,7 @@ The project directly translates the five stages of academic review feedback into
 
 ## 2. Consolidated Comparative Case Studies Included
 
-All six historical evaluations from the MBA project reports are preserved inside the tool for instant inspection, comparison, and automated back-testing:
+All six historical evaluations from the EMBA project reports are preserved inside the tool for instant inspection, comparison, and automated back-testing:
 
 | Case Study | Location / Micro-Market | Evidence Basis | Monthly Revenue | Annual Revenue | Annual Op. Surplus (EBITDA) | Monthly Break-Even | Project Cost | Illustrative Score |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

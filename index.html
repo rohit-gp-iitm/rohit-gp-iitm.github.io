@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Location-Agnostic Business Feasibility &amp; Credit Advisory Dashboard</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/data-catalog.js"></script>
@@ -31,7 +31,7 @@
   <section id="landing-screen" class="landing-screen" aria-labelledby="landing-title">
     <div class="landing-shell">
       <header class="landing-header">
-        <p class="eyebrow">MBA Comparative Feasibility &amp; Credit Advisory Project</p>
+        <p class="eyebrow">EMBA Comparative Feasibility &amp; Credit Advisory Project</p>
         <div class="landing-top-actions">
           <button type="button" id="btn-theme-toggle-landing" class="btn btn-secondary btn-sm" aria-label="Switch color theme">Theme: Auto</button>
         </div>
@@ -45,7 +45,7 @@
         </div>
         <h1 id="landing-title">AI-Enabled Location-Agnostic Business Feasibility &amp; Credit Advisory Dashboard</h1>
         <p class="landing-lead">
-          Evaluate whether a restaurant, café, cloud kitchen, or retail concept is financially viable in <strong>any Indian city, locality, or PIN code</strong>. Built from three empirical and illustrative MBA comparative studies, this decision-support tool pairs locality-specific market assumptions with deterministic financial modeling, weighted feasibility scoring, and Indian MSME credit-scheme screening.
+          Evaluate whether a restaurant, café, cloud kitchen, or retail concept is financially viable in <strong>any Indian city, locality, or PIN code</strong>. Built from three empirical and illustrative EMBA comparative studies, this decision-support tool pairs locality-specific market assumptions with deterministic financial modeling, weighted feasibility scoring, and Indian MSME credit-scheme screening.
         </p>
 
         <div class="landing-cta-row">
@@ -80,7 +80,7 @@
         <article class="card pillar-card">
           <span class="pillar-num" aria-hidden="true">04</span>
           <h2>History, PDF &amp; Excel</h2>
-          <p>Saves every run to persistent browser history for side-by-side comparison and exports consulting reports as printable PDFs or multi-sheet Excel (`.xlsx`) workbooks.</p>
+          <p>Saves every run to persistent browser history for side-by-side comparison and exports consulting reports as printable PDFs or multi-sheet Excel (<code>.xlsx</code>) workbooks.</p>
         </article>
       </div>
 
@@ -101,6 +101,26 @@
           </div>
         </div>
       </article>
+
+      <footer class="landing-footer card" aria-label="Academic Project Attribution">
+        <div class="landing-attribution-grid">
+          <div class="attrib-item">
+            <span class="attrib-label">Academic Program</span>
+            <strong>EMBA Project</strong>
+            <span>DoMS, Indian Institute of Technology Madras</span>
+          </div>
+          <div class="attrib-item">
+            <span class="attrib-label">Submitted By (Student)</span>
+            <strong id="landing-student-info">Rohit Gandupalli</strong>
+            <span>Roll No: MS25W052</span>
+          </div>
+          <div class="attrib-item">
+            <span class="attrib-label">Faculty Guide</span>
+            <strong id="landing-professor-info">Dr. Arun Kumar G</strong>
+            <span>DoMS, Indian Institute of Technology Madras</span>
+          </div>
+        </div>
+      </footer>
     </div>
   </section>
 
@@ -109,7 +129,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-block">
-        <p class="eyebrow">MBA Feasibility &amp; Credit Advisory · Interactive Dashboard</p>
+        <p class="eyebrow">EMBA Feasibility &amp; Credit Advisory · Interactive Dashboard</p>
         <h1 id="page-title">Location-Agnostic Business Feasibility Dashboard</h1>
         <p class="subtitle">Select a preset or plug in partial inputs for any Indian locality to model revenue, break-even, DSCR, 5-factor feasibility scores, and MSME credit pathways.</p>
       </div>
@@ -672,7 +692,7 @@
             </article>
 
             <article class="card">
-              <div tabindex="0" role="region" aria-labelledby="cap-scenarios" class="table-wrapper">
+              <div tabindex="0" role="region" aria-labelledby="cap-scenarios" class="table-wrapper table-stack">
                 <table id="table-scenarios">
                   <caption id="cap-scenarios">Stress &amp; Sensitivity Scenarios (Click Column Headers to Sort)</caption>
                   <thead>
@@ -692,7 +712,7 @@
 
           <!-- Loan Amortization Schedule -->
           <article class="card">
-            <div tabindex="0" role="region" aria-labelledby="cap-loan" class="table-wrapper">
+            <div tabindex="0" role="region" aria-labelledby="cap-loan" class="table-wrapper table-stack">
               <table>
                 <caption id="cap-loan">Reducing-Balance Term Loan Schedule (Monthly EMI Basis, ₹ Lakh)</caption>
                 <thead>
@@ -841,7 +861,7 @@
           </div>
 
           <article class="card">
-            <div tabindex="0" role="region" aria-labelledby="cap-compare" class="table-wrapper">
+            <div tabindex="0" role="region" aria-labelledby="cap-compare" class="table-wrapper table-stack">
               <table>
                 <caption id="cap-compare">Side-by-Side Location Financial, Capacity, Score &amp; Credit Comparison</caption>
                 <thead>
@@ -894,13 +914,13 @@
           </div>
 
           <article class="card">
-            <div tabindex="0" role="region" aria-labelledby="cap-history" class="table-wrapper">
+            <div tabindex="0" role="region" aria-labelledby="cap-history" class="table-wrapper table-stack">
               <table id="table-history">
                 <caption id="cap-history">Saved Feasibility Runs &amp; Historical Reference Cases (Persisted in Browser localStorage)</caption>
                 <thead>
                   <tr>
-                    <th scope="col" data-type="text"><button type="button" class="sort-btn" aria-description="Sortable">Saved Date</button></th>
                     <th scope="col" data-type="text"><button type="button" class="sort-btn" aria-description="Sortable">Project / Case Name</button></th>
+                    <th scope="col" data-type="text"><button type="button" class="sort-btn" aria-description="Sortable">Saved Date</button></th>
                     <th scope="col" data-type="text"><button type="button" class="sort-btn" aria-description="Sortable">Location</button></th>
                     <th scope="col" data-type="number" class="num"><button type="button" class="sort-btn" aria-description="Sortable">Rev/Mo (₹L)</button></th>
                     <th scope="col" data-type="number" class="num"><button type="button" class="sort-btn" aria-description="Sortable">Surplus/Yr (₹L)</button></th>
@@ -918,9 +938,10 @@
     </div>
     <!-- Print-Only Executive Header -->
     <div id="print-only-header" class="print-only-header">
-      <p class="eyebrow">MBA Project Feasibility &amp; Credit Advisory Report</p>
+      <p class="eyebrow">EMBA Project · DoMS, Indian Institute of Technology Madras</p>
       <h2 id="print-report-title">Feasibility Report</h2>
       <p id="print-report-meta"></p>
+      <p class="print-attribution">Student: Rohit Gandupalli (Roll No: MS25W052) · Guide: Dr. Arun Kumar G, DoMS, IIT Madras</p>
     </div>
 
     <!-- Final Export Bar at the End of the Dashboard -->
@@ -955,6 +976,9 @@
   </main>
 
   <footer class="app-footer">
+    <p>
+      <strong>EMBA Project Attribution:</strong> Rohit Gandupalli (Roll No: MS25W052) · Guided by Dr. Arun Kumar G, DoMS, Indian Institute of Technology Madras.
+    </p>
     <p>
       <strong>Disclaimer &amp; Governance:</strong> Preliminary academic decision-support prototype. Deterministic client-side calculations only (no backend). Benchmark estimates (Classes c–e) do not replace property quotes, field surveys, DPRs, or bank credit sanction.
     </p>

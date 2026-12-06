@@ -1,6 +1,6 @@
 /**
  * Browser-Side Persistent History Store (localStorage + JSON Export/Import)
- * Pre-seeds the 6 completed MBA case studies on first visit and persists user runs
+ * Pre-seeds the 6 completed EMBA case studies on first visit and persists user runs
  * across page reloads without requiring a backend.
  */
 (function (global) {

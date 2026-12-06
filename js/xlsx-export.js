@@ -288,6 +288,9 @@
     // Sheet 1: Executive Summary
     const summaryRows = [
       [h('Location-Agnostic Business Feasibility & Credit Advisory Report'), h('')],
+      ['Program & Institution', 'EMBA Project — DoMS, Indian Institute of Technology Madras'],
+      ['Student', 'Rohit Gandupalli (Roll No: MS25W052)'],
+      ['Faculty Guide', 'Dr. Arun Kumar G, DoMS, Indian Institute of Technology Madras'],
       ['Project / Run Title', res.title],
       ['Generated On', new Date().toISOString()],
       ['Resolved Location', prof.displayName],
