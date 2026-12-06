@@ -61,22 +61,68 @@
     currentInputs: null,
     currentResult: null,
     compareIdA: null,
-    compareIdB: null
+    compareIdB: null,
+    checklistDone: new Set()
   };
 
   // DOM References
   const form = document.getElementById('feasibility-form');
   const announcer = document.getElementById('live-announcer');
   const sortStatus = document.getElementById('table-sort-status');
+  const toastRegion = document.getElementById('toast-region');
+  const toastMessage = document.getElementById('toast-message');
+  const btnDismissToast = document.getElementById('btn-dismiss-toast');
   let announceTimer = null;
+  let toastTimer = null;
+  let priorToastFocus = null;
 
-  function announce(msg) {
-    if (!announcer) return;
-    clearTimeout(announceTimer);
-    announcer.textContent = '';
-    announceTimer = setTimeout(() => {
-      announcer.textContent = msg;
-    }, 60);
+  function hideToast(returnFocus = false) {
+    if (!toastRegion) return;
+    toastRegion.hidden = true;
+    clearTimeout(toastTimer);
+    if (returnFocus && priorToastFocus && typeof priorToastFocus.focus === 'function') {
+      priorToastFocus.focus();
+    }
+    priorToastFocus = null;
+  }
+
+  function announce(msg, showToast = true) {
+    if (announcer) {
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announceTimer = setTimeout(() => {
+        announcer.textContent = msg;
+      }, 60);
+    }
+    // Suppress visible toast while a modal dialog is open so it isn't hidden under inert backdrop
+    if (showToast && toastRegion && toastMessage && !document.querySelector('dialog[open]')) {
+      toastMessage.textContent = msg;
+      toastRegion.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (!toastRegion.matches(':focus-within') && !toastRegion.matches(':hover')) {
+          hideToast(false);
+        }
+      }, 4200);
+    }
+  }
+
+  if (btnDismissToast) {
+    btnDismissToast.addEventListener('focus', () => {
+      if (!priorToastFocus && document.activeElement !== btnDismissToast) {
+        priorToastFocus = document.activeElement;
+      }
+      clearTimeout(toastTimer);
+    });
+    btnDismissToast.addEventListener('click', () => hideToast(true));
+  }
+  if (toastRegion) {
+    toastRegion.addEventListener('mouseenter', () => clearTimeout(toastTimer));
+    toastRegion.addEventListener('mouseleave', () => {
+      if (!toastRegion.hidden) {
+        toastTimer = setTimeout(() => hideToast(false), 2600);
+      }
+    });
   }
 
   // ---------- 1. Tabs Management (Accessible Roving Tabindex + Arrow Keys) ----------
@@ -338,11 +384,64 @@
     };
 
     renderLocationPreview(locationProfile);
+    updateRupeeEquivalents(inputs);
+    syncSandboxSliders(inputs, financials);
     renderBanner(state.currentResult);
     renderInsightsTab(state.currentResult);
     renderCreditTab(state.currentResult);
     refreshCompareSelectors();
     renderComparison();
+  }
+
+  function updateRupeeEquivalents(inputs) {
+    const map = {
+      'equiv-rentMonthly': inputs.rentMonthly,
+      'equiv-payrollMonthly': inputs.payrollMonthly,
+      'equiv-capexLakhs': inputs.capexLakhs,
+      'equiv-workingCapLakhs': inputs.workingCapLakhs
+    };
+    for (const [id, lakhVal] of Object.entries(map)) {
+      const node = document.getElementById(id);
+      if (node) {
+        const rupees = Math.round((Number(lakhVal) || 0) * 100000);
+        node.textContent = `= ₹${rupees.toLocaleString('en-IN')}`;
+      }
+    }
+  }
+
+  function syncSandboxSliders(inputs, fin) {
+    const simCust = document.getElementById('sim-customers');
+    const simBill = document.getElementById('sim-bill');
+    const simRent = document.getElementById('sim-rent');
+    const simFood = document.getElementById('sim-food');
+    if (!simCust || !simBill || !simRent || !simFood) return;
+
+    const isPos = inputs.revenueMode === 'pos_run_rate';
+    simCust.disabled = isPos;
+    simBill.disabled = isPos;
+
+    if (!isPos) {
+      simCust.max = String(Math.max(400, Math.ceil((Number(inputs.customersPerDay) || 170) * 1.5)));
+      simBill.max = String(Math.max(1200, Math.ceil((Number(inputs.avgBill) || 450) * 1.5)));
+      simCust.value = clampRange(inputs.customersPerDay, 30, Number(simCust.max));
+      simBill.value = clampRange(inputs.avgBill, 100, Number(simBill.max));
+      document.getElementById('sim-customers-val').textContent = String(inputs.customersPerDay);
+      document.getElementById('sim-bill-val').textContent = `₹${inputs.avgBill}`;
+    } else {
+      document.getElementById('sim-customers-val').textContent = 'POS Mode';
+      document.getElementById('sim-bill-val').textContent = `${fmtINR(fin.dailyRevenueINR)}/d`;
+    }
+
+    simRent.max = String(Math.max(5, Math.ceil((Number(inputs.rentMonthly) || 2) * 1.5)));
+    simRent.value = clampRange(inputs.rentMonthly, 0.15, Number(simRent.max));
+    simFood.value = clampRange(inputs.foodCostPct, 18, 70);
+    document.getElementById('sim-rent-val').textContent = fmtL(inputs.rentMonthly);
+    document.getElementById('sim-food-val').textContent = `${Number(inputs.foodCostPct).toFixed(1)}%`;
+  }
+
+  function clampRange(val, min, max) {
+    const n = Number(val) || min;
+    return Math.max(min, Math.min(max, n));
   }
 
   function renderLocationPreview(profile) {
@@ -386,15 +485,15 @@
     const kpiHost = document.getElementById('kpi-grid');
     kpiHost.replaceChildren();
     const kpis = [
-      { label: 'Annual Revenue', val: fmtL(fin.annualRevenue), sub: `${fmtL(fin.monthlyRevenue)}/month (${fmtINR(fin.dailyRevenueINR)}/day)` },
-      { label: 'Operating Surplus (EBITDA)', val: fmtL(fin.operatingSurplusAnnual), sub: `${fin.ebitdaMarginPct}% margin · ${fmtL(fin.operatingSurplusMonthly)}/mo` },
-      { label: 'Operating Break-Even', val: fin.monthlyBreakEven !== null ? `${fmtL(fin.monthlyBreakEven)}/mo` : 'N/A', sub: `${fin.breakEvenPctOfSales ?? 'N/A'}% of sales · Headroom ${fmtL(fin.monthlyHeadroom)}` },
-      { label: 'Cash Break-Even (Incl. EMI+Tax)', val: fin.monthlyCashBreakEven !== null ? `${fmtL(fin.monthlyCashBreakEven)}/mo` : 'N/A', sub: `EMI ${fmtL(fin.loanSchedule.monthlyEMI)}/mo` },
-      { label: 'Indicative Year-1 PAT', val: fmtL(fin.pat), sub: `PBT ${fmtL(fin.pbt)} − Tax ${fmtL(fin.taxProvision)}` },
-      { label: 'Debt Coverage (DSCR)', val: fin.dscr !== null ? `${fin.dscr}x` : 'Self-Funded', sub: fin.simplePaybackMonths ? `Simple payback ~${fin.simplePaybackMonths} mos` : 'Payback N/A' }
+      { label: 'Annual Revenue', val: fmtL(fin.annualRevenue), sub: `${fmtL(fin.monthlyRevenue)}/month (${fmtINR(fin.dailyRevenueINR)}/day)`, tone: '' },
+      { label: 'Operating Surplus (EBITDA)', val: fmtL(fin.operatingSurplusAnnual), sub: `${fin.ebitdaMarginPct}% margin · ${fmtL(fin.operatingSurplusMonthly)}/mo`, tone: fin.operatingSurplusAnnual > 0 ? 'kpi-positive' : 'kpi-caution' },
+      { label: 'Operating Break-Even', val: fin.monthlyBreakEven !== null ? `${fmtL(fin.monthlyBreakEven)}/mo` : 'N/A', sub: `${fin.breakEvenPctOfSales ?? 'N/A'}% of sales · Headroom ${fmtL(fin.monthlyHeadroom)}`, tone: (fin.breakEvenPctOfSales ?? 100) <= 65 ? 'kpi-positive' : 'kpi-caution' },
+      { label: 'Cash Break-Even (Incl. EMI+Tax)', val: fin.monthlyCashBreakEven !== null ? `${fmtL(fin.monthlyCashBreakEven)}/mo` : 'N/A', sub: `EMI ${fmtL(fin.loanSchedule.monthlyEMI)}/mo`, tone: '' },
+      { label: 'Indicative Year-1 PAT', val: fmtL(fin.pat), sub: `PBT ${fmtL(fin.pbt)} − Tax ${fmtL(fin.taxProvision)}`, tone: fin.pat > 0 ? 'kpi-positive' : 'kpi-caution' },
+      { label: 'Debt Coverage (DSCR)', val: fin.dscr !== null ? `${fin.dscr}x` : 'Self-Funded', sub: fin.simplePaybackMonths ? `Simple payback ~${fin.simplePaybackMonths} mos` : 'Payback N/A', tone: fin.dscr === null || fin.dscr >= 1.5 ? 'kpi-positive' : 'kpi-caution' }
     ];
     for (const k of kpis) {
-      kpiHost.appendChild(el('div', { className: 'kpi-card' }, [
+      kpiHost.appendChild(el('div', { className: `kpi-card ${k.tone}`.trim() }, [
         el('p', { className: 'kpi-label', textContent: k.label }),
         el('p', { className: 'kpi-val', textContent: k.val }),
         el('p', { className: 'kpi-sub', textContent: k.sub })
@@ -535,6 +634,7 @@
     document.getElementById('score-loc-only').textContent = `${scoring.locationOnlyNormalized} / 100`;
     document.getElementById('score-algo-val').textContent = `${scoring.algorithmic.total} / 100`;
     document.getElementById('score-mode-label').textContent = scoring.mode;
+    Charts.renderFactorBars(document.getElementById('score-bars-host'), scoring);
 
     const scoreBody = document.getElementById('tbody-scoring');
     scoreBody.replaceChildren();
@@ -565,12 +665,20 @@
 
     const clHost = document.getElementById('list-credit-checklist');
     clHost.replaceChildren();
-    for (const c of credit.checklist) {
+    credit.checklist.forEach((c, idx) => {
+      const cbId = `doc-check-${idx}`;
+      const cb = el('input', { type: 'checkbox', id: cbId });
+      cb.checked = state.checklistDone.has(c.item);
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.checklistDone.add(c.item);
+        else state.checklistDone.delete(c.item);
+      });
       clHost.appendChild(el('li', {}, [
-        el('span', { className: 'badge badge-neutral', textContent: c.category }),
-        el('span', { textContent: c.item })
+        cb,
+        el('label', { for: cbId, textContent: c.item }),
+        el('span', { className: 'badge badge-neutral', textContent: c.category })
       ]));
-    }
+    });
 
     document.getElementById('credit-rules-note').textContent = credit.effectiveNote;
     document.getElementById('credit-rules-version').textContent = `Rules v${credit.rulesVersion}`;
@@ -989,8 +1097,62 @@
     announce('Downloaded financial assumptions CSV.');
   }
 
+  function applyPresetValue(val) {
+    if (!val) return;
+    document.querySelectorAll('[data-quick-preset]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.quickPreset === val);
+    });
+    if (val.startsWith('loc:')) {
+      const locId = val.slice(4);
+      const { inputs, profile } = LocationEngine.buildInputsFromLocation({
+        businessType: 'restaurant_casual',
+        locationId: locId,
+        shopAreaSqft: 1000
+      }, true);
+      writeInputsToForm(inputs);
+      evaluateAndRender();
+      announce(`Loaded transfer benchmark for ${profile.displayName}.`);
+    } else {
+      const ref = REFERENCE_CASES.find((r) => r.id === val);
+      if (ref) {
+        writeInputsToForm(ref.inputs);
+        evaluateAndRender();
+        announce(`Loaded reference case "${ref.title}".`);
+      }
+    }
+  }
+
+  function initThemeSwitcher() {
+    const THEME_KEY = 'feasib_theme_v1';
+    const order = ['auto', 'light', 'dark'];
+    const labels = { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark' };
+    const btn = document.getElementById('btn-theme-toggle');
+    let current = 'auto';
+    try {
+      const saved = global.localStorage.getItem(THEME_KEY);
+      if (order.includes(saved)) current = saved;
+    } catch { /* ignore */ }
+
+    const applyTheme = (mode) => {
+      current = mode;
+      if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', mode);
+      if (btn) btn.textContent = labels[mode];
+      try { global.localStorage.setItem(THEME_KEY, mode); } catch { /* ignore */ }
+    };
+    applyTheme(current);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        applyTheme(next);
+        announce(`Switched ${labels[next]}.`, false);
+      });
+    }
+  }
+
   // ---------- 10. Event Wiring ----------
   function wireEvents() {
+    initThemeSwitcher();
     initFormValidation();
     populateLocationSelect();
 
@@ -1002,6 +1164,67 @@
     state.compareIdB = 'ref-c3-chengalpattu';
     evaluateAndRender();
     renderHistoryTable();
+
+    // Express vs Detailed Density Toggle
+    const densityBtn = document.getElementById('btn-density-toggle');
+    densityBtn.addEventListener('click', () => {
+      const isExpress = form.dataset.density === 'express';
+      form.dataset.density = isExpress ? 'detailed' : 'express';
+      densityBtn.setAttribute('aria-pressed', isExpress ? 'false' : 'true');
+      densityBtn.textContent = isExpress
+        ? 'Mode: Detailed (Switch to Express)'
+        : 'Mode: Express (Show All Fields)';
+    });
+
+    // Starter chips + Auto-loading preset select
+    document.querySelectorAll('[data-quick-preset]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const val = chip.dataset.quickPreset;
+        document.getElementById('preset-selector').value = val;
+        applyPresetValue(val);
+      });
+    });
+    document.getElementById('preset-selector').addEventListener('change', (e) => {
+      if (e.target.value) applyPresetValue(e.target.value);
+    });
+
+    // Interactive Tab 2 What-If Sliders synced bidirectionally
+    const bindSandboxSlider = (sliderId, targetInputId) => {
+      const slider = document.getElementById(sliderId);
+      if (!slider) return;
+      slider.addEventListener('input', () => {
+        const target = document.getElementById(targetInputId);
+        if (target) target.value = slider.value;
+        evaluateAndRender();
+      });
+    };
+    bindSandboxSlider('sim-customers', 'customersPerDay');
+    bindSandboxSlider('sim-bill', 'avgBill');
+    bindSandboxSlider('sim-rent', 'rentMonthly');
+    bindSandboxSlider('sim-food', 'foodCostPct');
+
+    document.getElementById('btn-save-sandbox').addEventListener('click', () => {
+      const inputs = readInputsFromForm();
+      const { record, all } = Storage.saveRun(inputs, `${inputs.projectName} (What-If)`);
+      state.history = all;
+      state.compareIdA = record.id;
+      renderHistoryTable();
+      refreshCompareSelectors();
+      renderComparison();
+      announce(`Saved What-If scenario "${record.title}" to history.`);
+    });
+
+    // Next/Prev step navigation shortcuts
+    document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetTab = document.getElementById(btn.dataset.jumpTab);
+        if (targetTab) {
+          activateTab(targetTab);
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        }
+      });
+    });
 
     // Revenue mode radio switch
     document.getElementById('revModeTicket').addEventListener('change', () => {
@@ -1053,28 +1276,9 @@
       announce(`Auto-assembled full model from ${profile.archetypeLabel} benchmarks for ${profile.displayName}.`);
     });
 
-    // Preset loader
+    // Preset loader button (also auto-loads on select change above)
     document.getElementById('btn-load-preset').addEventListener('click', () => {
-      const val = document.getElementById('preset-selector').value;
-      if (!val) return;
-      if (val.startsWith('loc:')) {
-        const locId = val.slice(4);
-        const { inputs, profile } = LocationEngine.buildInputsFromLocation({
-          businessType: 'restaurant_casual',
-          locationId: locId,
-          shopAreaSqft: 1000
-        }, true);
-        writeInputsToForm(inputs);
-        evaluateAndRender();
-        announce(`Loaded transfer benchmark for ${profile.displayName}.`);
-      } else {
-        const ref = REFERENCE_CASES.find((r) => r.id === val);
-        if (ref) {
-          writeInputsToForm(ref.inputs);
-          evaluateAndRender();
-          announce(`Loaded reference case "${ref.title}".`);
-        }
-      }
+      applyPresetValue(document.getElementById('preset-selector').value);
     });
 
     // Live reactive updates on any form edit

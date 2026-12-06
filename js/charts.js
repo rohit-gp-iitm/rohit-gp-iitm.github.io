@@ -1,5 +1,5 @@
 /**
- * Accessible Inline SVG Charts (Zero CDN / Offline-Ready)
+ * Accessible Inline SVG Charts & Factor Gauges (Zero CDN / Offline-Ready)
  */
 (function (global) {
   'use strict';
@@ -28,7 +28,7 @@
     const segments = [
       { label: 'Food / COGS', val: varFoodMo, color: '#d97706' },
       { label: 'Aggregator / Card', val: varAggMo, color: '#f59e0b' },
-      { label: 'Payroll', val: payrollMo, color: '#2563eb' },
+      { label: 'Staff Payroll', val: payrollMo, color: '#2563eb' },
       { label: 'Rent + CAM', val: rentCamMo, color: '#7c3aed' },
       { label: 'Utilities & Admin', val: otherFixedMo, color: '#64748b' },
       { label: 'Operating Surplus (EBITDA)', val: surplusMo, color: '#059669' }
@@ -36,7 +36,7 @@
 
     const total = Math.max(rev, segments.reduce((s, x) => s + x.val, 0));
     const width = 640;
-    const height = 165;
+    const height = 176;
     const svg = svgEl('svg', {
       viewBox: `0 0 ${width} ${height}`,
       role: 'img',
@@ -44,46 +44,45 @@
     });
     svg.appendChild(svgEl('title', {}, `Monthly Revenue Allocation (₹${fin.monthlyRevenue} L/mo)`));
 
-    // Stacked bar
-    const barX = 16;
-    const barY = 24;
-    const barW = width - 32;
-    const barH = 34;
+    const barX = 12;
+    const barY = 22;
+    const barW = width - 24;
+    const barH = 38;
 
     svg.appendChild(svgEl('rect', {
-      x: barX, y: barY, width: barW, height: barH, rx: 6,
-      fill: '#e2e8f0'
+      x: barX, y: barY, width: barW, height: barH, rx: 8,
+      fill: 'var(--surface-alt)'
     }));
 
     let cursor = barX;
-    for (const seg of segments) {
+    segments.forEach((seg, i) => {
       const segW = Math.max(0, (seg.val / total) * barW);
       if (segW > 0.5) {
         svg.appendChild(svgEl('rect', {
           x: cursor, y: barY, width: segW, height: barH,
+          rx: i === 0 || i === segments.length - 1 ? 4 : 0,
           fill: seg.color
         }));
         if (segW > 38) {
           const pct = Math.round((seg.val / total) * 100);
           svg.appendChild(svgEl('text', {
             x: cursor + segW / 2,
-            y: barY + 21,
+            y: barY + 24,
             'text-anchor': 'middle',
             fill: '#ffffff',
-            'font-size': '11',
-            'font-weight': '600'
+            'font-size': '11.5',
+            'font-weight': '700'
           }, `${pct}%`));
         }
         cursor += segW;
       }
-    }
+    });
 
-    // Legend grid (2 columns x 3 rows)
     segments.forEach((seg, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const lx = 16 + col * 308;
-      const ly = 82 + row * 26;
+      const lx = 12 + col * 314;
+      const ly = 86 + row * 28;
       svg.appendChild(svgEl('rect', { x: lx, y: ly - 10, width: 12, height: 12, rx: 3, fill: seg.color }));
       svg.appendChild(svgEl('text', {
         x: lx + 18, y: ly, fill: 'currentColor', 'font-size': '12'
@@ -96,8 +95,8 @@
   function renderBreakEvenChart(container, fin) {
     container.replaceChildren();
     const width = 640;
-    const height = 240;
-    const pad = { top: 20, right: 24, bottom: 38, left: 56 };
+    const height = 248;
+    const pad = { top: 24, right: 24, bottom: 38, left: 56 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 
@@ -109,7 +108,7 @@
     );
     const varRatio = (fin.foodCostPct + fin.aggregatorPct) / 100;
     const maxCost = fin.monthlyFixedCost + maxRev * varRatio;
-    const maxY = Math.max(maxRev, maxCost) * 1.05;
+    const maxY = Math.max(maxRev, maxCost) * 1.06;
 
     const toX = (rev) => pad.left + (rev / maxRev) * plotW;
     const toY = (amt) => pad.top + plotH - (amt / maxY) * plotH;
@@ -117,29 +116,27 @@
     const svg = svgEl('svg', {
       viewBox: `0 0 ${width} ${height}`,
       role: 'img',
-      'aria-label': `Break-even chart: operating break-even at ₹${fin.monthlyBreakEven ?? 'N/A'} lakh versus projected ₹${fin.monthlyRevenue} lakh monthly revenue`
+      'aria-label': `Break-even chart: operating break-even at ₹${fin.monthlyBreakEven ?? 'N/A'} lakh, cash break-even at ₹${fin.monthlyCashBreakEven ?? 'N/A'} lakh, versus projected ₹${fin.monthlyRevenue} lakh monthly revenue`
     });
     svg.appendChild(svgEl('title', {}, 'Monthly Break-Even Revenue vs Cost Curve'));
 
-    // Gridlines
     for (let i = 0; i <= 4; i++) {
       const yVal = (maxY / 4) * i;
       const y = toY(yVal);
       svg.appendChild(svgEl('line', {
         x1: pad.left, y1: y, x2: width - pad.right, y2: y,
-        stroke: '#cbd5e1', 'stroke-dasharray': i === 0 ? '' : '3 3', 'stroke-width': 1
+        stroke: 'var(--border)', 'stroke-dasharray': i === 0 ? '' : '3 3', 'stroke-width': 1
       }));
       svg.appendChild(svgEl('text', {
-        x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': '11'
+        x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: 'var(--text-muted)', 'font-size': '11'
       }, `₹${yVal.toFixed(0)}L`));
     }
 
-    // X axis labels
     for (let i = 0; i <= 4; i++) {
       const xVal = (maxRev / 4) * i;
       const x = toX(xVal);
       svg.appendChild(svgEl('text', {
-        x, y: height - 14, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '11'
+        x, y: height - 14, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': '11'
       }, `₹${xVal.toFixed(1)}L`));
     }
 
@@ -174,9 +171,22 @@
       }));
       svg.appendChild(svgEl('circle', { cx: bx, cy: by, r: 5, fill: '#d97706', stroke: '#fff', 'stroke-width': 1.5 }));
       svg.appendChild(svgEl('text', {
-        x: Math.min(bx + 6, width - 130), y: pad.top + 14,
-        fill: '#b45309', 'font-size': '11', 'font-weight': '600'
+        x: Math.min(bx + 6, width - 135), y: pad.top + 14,
+        fill: '#d97706', 'font-size': '11', 'font-weight': '700'
       }, `Op BE: ₹${fin.monthlyBreakEven}L`));
+    }
+
+    // Cash break-even marker
+    if (fin.monthlyCashBreakEven !== null && fin.monthlyCashBreakEven <= maxRev && Math.abs(fin.monthlyCashBreakEven - (fin.monthlyBreakEven || 0)) > 0.3) {
+      const cx = toX(fin.monthlyCashBreakEven);
+      svg.appendChild(svgEl('line', {
+        x1: cx, y1: pad.top, x2: cx, y2: pad.top + plotH,
+        stroke: '#7c3aed', 'stroke-dasharray': '2 3', 'stroke-width': 1.5
+      }));
+      svg.appendChild(svgEl('text', {
+        x: Math.min(cx + 6, width - 135), y: pad.top + 28,
+        fill: '#7c3aed', 'font-size': '10.5', 'font-weight': '600'
+      }, `Cash BE: ₹${fin.monthlyCashBreakEven}L`));
     }
 
     // Projected sales marker
@@ -186,19 +196,19 @@
       x1: px, y1: pad.top, x2: px, y2: pad.top + plotH,
       stroke: '#2563eb', 'stroke-dasharray': '4 3', 'stroke-width': 1.5
     }));
-    svg.appendChild(svgEl('circle', { cx: px, cy: py, r: 5, fill: '#2563eb', stroke: '#fff', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl('circle', { cx: px, cy: py, r: 5.5, fill: '#2563eb', stroke: '#fff', 'stroke-width': 1.5 }));
     svg.appendChild(svgEl('text', {
-      x: Math.max(pad.left + 8, Math.min(px - 6, width - 120)),
-      y: pad.top + 30,
-      'text-anchor': px > width * 0.72 ? 'end' : 'start',
-      fill: '#1d4ed8', 'font-size': '11', 'font-weight': '600'
+      x: Math.max(pad.left + 8, Math.min(px - 6, width - 125)),
+      y: pad.top + 44,
+      'text-anchor': px > width * 0.68 ? 'end' : 'start',
+      fill: '#2563eb', 'font-size': '11', 'font-weight': '700'
     }, `Projected: ₹${fin.monthlyRevenue}L`));
 
-    // Mini legend top-left
-    svg.appendChild(svgEl('line', { x1: pad.left + 8, y1: 10, x2: pad.left + 26, y2: 10, stroke: '#059669', 'stroke-width': 2.5 }));
-    svg.appendChild(svgEl('text', { x: pad.left + 32, y: 14, fill: 'currentColor', 'font-size': '11' }, 'Revenue'));
-    svg.appendChild(svgEl('line', { x1: pad.left + 94, y1: 10, x2: pad.left + 112, y2: 10, stroke: '#dc2626', 'stroke-width': 2.5 }));
-    svg.appendChild(svgEl('text', { x: pad.left + 118, y: 14, fill: 'currentColor', 'font-size': '11' }, 'Total Operating Cost'));
+    // Mini legend
+    svg.appendChild(svgEl('line', { x1: pad.left + 4, y1: 10, x2: pad.left + 22, y2: 10, stroke: '#059669', 'stroke-width': 2.5 }));
+    svg.appendChild(svgEl('text', { x: pad.left + 28, y: 14, fill: 'currentColor', 'font-size': '11' }, 'Monthly Revenue'));
+    svg.appendChild(svgEl('line', { x1: pad.left + 132, y1: 10, x2: pad.left + 150, y2: 10, stroke: '#dc2626', 'stroke-width': 2.5 }));
+    svg.appendChild(svgEl('text', { x: pad.left + 156, y: 14, fill: 'currentColor', 'font-size': '11' }, 'Total Operating Cost'));
 
     container.appendChild(svg);
   }
@@ -208,11 +218,11 @@
     const scenarios = fin.scenarios;
     const width = 640;
     const rowH = 30;
-    const pad = { top: 20, right: 64, bottom: 20, left: 218 };
+    const pad = { top: 18, right: 68, bottom: 18, left: 230 };
     const height = pad.top + pad.bottom + scenarios.length * rowH;
     const plotW = width - pad.left - pad.right;
 
-    const vals = scenarios.flatMap((s) => [s.operatingSurplusAnnual, s.pat]);
+    const vals = scenarios.map((s) => s.operatingSurplusAnnual);
     const minVal = Math.min(0, ...vals);
     const maxVal = Math.max(10, ...vals);
     const span = maxVal - minVal || 1;
@@ -227,8 +237,8 @@
     svg.appendChild(svgEl('title', {}, 'Annual Operating Surplus Sensitivity (₹ Lakh)'));
 
     svg.appendChild(svgEl('line', {
-      x1: zeroX, y1: pad.top - 6, x2: zeroX, y2: height - pad.bottom + 4,
-      stroke: '#64748b', 'stroke-width': 1
+      x1: zeroX, y1: pad.top - 4, x2: zeroX, y2: height - pad.bottom + 4,
+      stroke: 'var(--text-muted)', 'stroke-width': 1
     }));
 
     scenarios.forEach((s, i) => {
@@ -237,14 +247,14 @@
       svg.appendChild(svgEl('text', {
         x: pad.left - 8, y: y + 16,
         'text-anchor': 'end',
-        fill: isBase ? '#0f172a' : '#475569',
+        fill: isBase ? 'currentColor' : 'var(--text-muted)',
         'font-size': '11',
-        'font-weight': isBase ? '700' : '400'
+        'font-weight': isBase ? '700' : '500'
       }, s.label));
 
       const val = s.operatingSurplusAnnual;
       const barX = val >= 0 ? zeroX : scaleX(val);
-      const barW = Math.max(2, Math.abs(scaleX(val) - zeroX));
+      const barW = Math.max(3, Math.abs(scaleX(val) - zeroX));
       svg.appendChild(svgEl('rect', {
         x: barX, y: y + 5, width: barW, height: 16, rx: 3,
         fill: val < 0 ? '#dc2626' : isBase ? '#2563eb' : '#0ea5e9'
@@ -256,7 +266,7 @@
         'text-anchor': val >= 0 ? 'start' : 'end',
         fill: 'currentColor',
         'font-size': '11',
-        'font-weight': isBase ? '700' : '500'
+        'font-weight': isBase ? '700' : '600'
       }, `₹${val.toFixed(1)}L`));
     });
 
@@ -276,7 +286,7 @@
 
     const width = 640;
     const rowH = 38;
-    const pad = { top: 30, right: 48, bottom: 16, left: 132 };
+    const pad = { top: 32, right: 54, bottom: 16, left: 132 };
     const height = pad.top + pad.bottom + factors.length * rowH;
     const plotW = width - pad.left - pad.right;
 
@@ -287,11 +297,10 @@
     });
     svg.appendChild(svgEl('title', {}, 'Side-by-Side 5-Factor Score Comparison'));
 
-    // Legend
     svg.appendChild(svgEl('rect', { x: pad.left, y: 6, width: 12, height: 12, rx: 2, fill: '#2563eb' }));
-    svg.appendChild(svgEl('text', { x: pad.left + 17, y: 16, fill: 'currentColor', 'font-size': '11', 'font-weight': '600' }, runA.title.slice(0, 32)));
+    svg.appendChild(svgEl('text', { x: pad.left + 17, y: 16, fill: 'currentColor', 'font-size': '11', 'font-weight': '600' }, runA.title.slice(0, 30)));
     svg.appendChild(svgEl('rect', { x: pad.left + 250, y: 6, width: 12, height: 12, rx: 2, fill: '#059669' }));
-    svg.appendChild(svgEl('text', { x: pad.left + 267, y: 16, fill: 'currentColor', 'font-size': '11', 'font-weight': '600' }, runB.title.slice(0, 32)));
+    svg.appendChild(svgEl('text', { x: pad.left + 267, y: 16, fill: 'currentColor', 'font-size': '11', 'font-weight': '600' }, runB.title.slice(0, 30)));
 
     factors.forEach((f, idx) => {
       const y = pad.top + idx * rowH;
@@ -305,26 +314,63 @@
         fill: 'currentColor', 'font-size': '11', 'font-weight': f.key === 'total' ? '700' : '500'
       }, f.label));
 
-      // Background track
-      svg.appendChild(svgEl('rect', { x: pad.left, y: y + 2, width: plotW, height: 24, rx: 4, fill: '#f1f5f9' }));
+      svg.appendChild(svgEl('rect', { x: pad.left, y: y + 2, width: plotW, height: 24, rx: 4, fill: 'var(--surface-alt)' }));
       svg.appendChild(svgEl('rect', { x: pad.left, y: y + 3, width: Math.max(2, pctA), height: 10, rx: 2, fill: '#2563eb' }));
       svg.appendChild(svgEl('rect', { x: pad.left, y: y + 15, width: Math.max(2, pctB), height: 10, rx: 2, fill: '#059669' }));
 
       svg.appendChild(svgEl('text', {
-        x: pad.left + plotW + 6, y: y + 12, fill: '#1d4ed8', 'font-size': '10', 'font-weight': '600'
+        x: pad.left + plotW + 6, y: y + 12, fill: '#2563eb', 'font-size': '10.5', 'font-weight': '700'
       }, `${valA}/${f.max}`));
       svg.appendChild(svgEl('text', {
-        x: pad.left + plotW + 6, y: y + 24, fill: '#047857', 'font-size': '10', 'font-weight': '600'
+        x: pad.left + plotW + 6, y: y + 24, fill: '#059669', 'font-size': '10.5', 'font-weight': '700'
       }, `${valB}/${f.max}`));
     });
 
     container.appendChild(svg);
   }
 
+  function renderFactorBars(container, scoring) {
+    container.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'factor-bars-list';
+
+    for (const sub of scoring.subIndicators) {
+      const pct = Math.round((sub.score / sub.max) * 100);
+      const row = document.createElement('div');
+      row.className = 'factor-bar-item';
+
+      const head = document.createElement('div');
+      head.className = 'factor-bar-head';
+      const label = document.createElement('span');
+      label.textContent = sub.factor;
+      const val = document.createElement('strong');
+      val.textContent = `${sub.score} / ${sub.max} (${pct}%)`;
+      head.append(label, val);
+
+      const track = document.createElement('div');
+      track.className = 'factor-bar-track';
+      track.setAttribute('role', 'progressbar');
+      track.setAttribute('aria-label', sub.factor);
+      track.setAttribute('aria-valuemin', '0');
+      track.setAttribute('aria-valuemax', String(sub.max));
+      track.setAttribute('aria-valuenow', String(sub.score));
+
+      const fill = document.createElement('div');
+      fill.className = 'factor-bar-fill';
+      fill.style.inlineSize = `${pct}%`;
+      track.appendChild(fill);
+
+      row.append(head, track);
+      list.appendChild(row);
+    }
+    container.appendChild(list);
+  }
+
   global.FeasibCharts = {
     renderCostCompositionChart,
     renderBreakEvenChart,
     renderScenarioChart,
-    renderComparisonChart
+    renderComparisonChart,
+    renderFactorBars
   };
 })(window);

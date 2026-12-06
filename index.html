@@ -17,22 +17,34 @@
   <div id="live-announcer" aria-live="polite" class="visually-hidden"></div>
   <div id="table-sort-status" role="status" class="visually-hidden"></div>
 
+  <!-- Visible Accessible Status Toast Region -->
+  <div id="toast-region" role="region" aria-label="Notifications" class="toast-region" hidden>
+    <div class="toast-card" role="status">
+      <span id="toast-icon" aria-hidden="true">✓</span>
+      <span id="toast-message"></span>
+      <button type="button" id="btn-dismiss-toast" class="toast-close" aria-label="Dismiss notification">✕</button>
+    </div>
+  </div>
+
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-block">
-        <p class="eyebrow">MBA Feasibility &amp; Credit Advisory Tool · Static Client-Side Edition</p>
+        <p class="eyebrow">MBA Feasibility &amp; Credit Advisory · Static Client-Side App</p>
         <h1 id="page-title">Location-Agnostic Business Feasibility Dashboard</h1>
-        <p class="subtitle">Plug in partial or full project variables for any locality to generate financial projections, 5-factor feasibility scores, MSME credit pathways, and comparative insights.</p>
+        <p class="subtitle">Select a preset or plug in partial inputs for any Indian locality to model revenue, break-even, DSCR, 5-factor feasibility scores, and MSME credit pathways.</p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btn-theme-toggle" class="btn btn-secondary" aria-label="Switch color theme">
+          Theme: Auto
+        </button>
         <button type="button" id="btn-open-backtest" class="btn btn-secondary">
-          Verify Case Back-Tests (6)
+          Verify Back-Tests (6)
         </button>
         <button type="button" id="btn-print-report" class="btn btn-secondary">
-          Print / Save PDF Report
+          Print / Save PDF
         </button>
         <button type="button" id="btn-save-history-top" class="btn btn-primary">
-          Analyze &amp; Save to History
+          Analyze &amp; Save Run
         </button>
       </div>
     </div>
@@ -59,19 +71,19 @@
     <div class="workspace-tabs">
       <div class="tablist-scroller" role="tablist" aria-label="Dashboard Workspace Sections">
         <button type="button" role="tab" id="tab-inputs" aria-selected="true" tabindex="0" data-panel="panel-inputs">
-          1. Inputs &amp; Location Setup
+          <span class="tab-num" aria-hidden="true">1</span> Inputs &amp; Location
         </button>
         <button type="button" role="tab" id="tab-insights" aria-selected="false" tabindex="-1" data-panel="panel-insights">
-          2. Insights &amp; Financial Model
+          <span class="tab-num" aria-hidden="true">2</span> Insights &amp; Financials
         </button>
         <button type="button" role="tab" id="tab-credit" aria-selected="false" tabindex="-1" data-panel="panel-credit">
-          3. AI Score &amp; Credit Advisory
+          <span class="tab-num" aria-hidden="true">3</span> Score &amp; Credit Advisory
         </button>
         <button type="button" role="tab" id="tab-compare" aria-selected="false" tabindex="-1" data-panel="panel-compare">
-          4. Compare Locations
+          <span class="tab-num" aria-hidden="true">4</span> Compare Locations
         </button>
         <button type="button" role="tab" id="tab-history" aria-selected="false" tabindex="-1" data-panel="panel-history">
-          5. Saved History (<span id="history-count-badge">6</span>)
+          <span class="tab-num" aria-hidden="true">5</span> History (<span id="history-count-badge">6</span>)
         </button>
       </div>
 
@@ -79,12 +91,25 @@
       <section role="tabpanel" id="panel-inputs" aria-labelledby="tab-inputs" class="tab-panel">
         <div class="panel-body">
           <div class="quick-bar card">
+            <div class="quick-chips-row">
+              <span class="group-label">One-Click Starters:</span>
+              <div class="chip-group" role="group" aria-label="Quick start presets">
+                <button type="button" class="chip-btn" data-quick-preset="ref-c3-annanagar">Anna Nagar (C3)</button>
+                <button type="button" class="chip-btn" data-quick-preset="ref-c2-bengaluru">Bengaluru POS (C2)</button>
+                <button type="button" class="chip-btn" data-quick-preset="ref-c3-chengalpattu">Chengalpattu (C3)</button>
+                <button type="button" class="chip-btn" data-quick-preset="ref-c1-srikakulam">Srikakulam (C1)</button>
+                <button type="button" class="chip-btn" data-quick-preset="loc:rs-puram-coimbatore">Coimbatore (Transfer)</button>
+                <button type="button" class="chip-btn" data-quick-preset="loc:mahindra-world-city">Mahindra World City</button>
+                <button type="button" class="chip-btn" data-quick-preset="loc:rural-highway-cluster">Rural PMEGP (&lt;₹20L)</button>
+              </div>
+            </div>
+
             <div class="quick-bar-row">
               <div class="quick-group">
-                <label for="preset-selector">Load Reference Case or Quick Demo:</label>
+                <label for="preset-selector">All Reference Cases &amp; Transfer Locations (Auto-loads on pick):</label>
                 <div class="inline-control">
                   <select id="preset-selector" name="presetSelector">
-                    <option value="">— Choose a preset or enter custom inputs below —</option>
+                    <option value="">— Select any preset or enter custom locality below —</option>
                     <optgroup label="Reference Case Studies (Exact Back-Tests)">
                       <option value="ref-c1-srikakulam">Case 1A: Srikakulam Town (Regional Scenario)</option>
                       <option value="ref-c1-chennai">Case 1B: Chennai Urban Metro (C1 Baseline)</option>
@@ -94,34 +119,41 @@
                       <option value="ref-c3-chengalpattu">Case 3B: Chengalpattu Town (NH32–GST Bypass)</option>
                     </optgroup>
                     <optgroup label="4th+ Location Transfer Examples">
-                      <option value="loc:mahindra-world-city">Transfer Test: Mahindra World City (SEZ Corridor)</option>
-                      <option value="loc:indiranagar-bengaluru">Transfer Test: Indiranagar 100ft Rd, Bengaluru</option>
-                      <option value="loc:rs-puram-coimbatore">Transfer Test: RS Puram, Coimbatore (Tier-2)</option>
-                      <option value="loc:rural-highway-cluster">Transfer Test: Rural Highway Stop (PMEGP &lt; ₹20L)</option>
+                      <option value="loc:mahindra-world-city">Transfer: Mahindra World City (SEZ Corridor)</option>
+                      <option value="loc:indiranagar-bengaluru">Transfer: Indiranagar 100ft Rd, Bengaluru</option>
+                      <option value="loc:velachery-chennai">Transfer: Velachery, Chennai</option>
+                      <option value="loc:rs-puram-coimbatore">Transfer: RS Puram, Coimbatore (Tier-2)</option>
+                      <option value="loc:kk-nagar-madurai">Transfer: KK Nagar, Madurai (Tier-2)</option>
+                      <option value="loc:baner-pune">Transfer: Baner High Street, Pune</option>
+                      <option value="loc:mvp-colony-visakhapatnam">Transfer: MVP Colony, Visakhapatnam</option>
+                      <option value="loc:rural-highway-cluster">Transfer: Rural Highway Stop (PMEGP &lt; ₹20L)</option>
                     </optgroup>
                   </select>
-                  <button type="button" id="btn-load-preset" class="btn btn-secondary">Load Preset</button>
+                  <button type="button" id="btn-load-preset" class="btn btn-secondary">Load</button>
                 </div>
               </div>
               <div class="quick-actions">
+                <button type="button" id="btn-density-toggle" class="btn btn-secondary" aria-pressed="true">
+                  Mode: Express (Show All Fields)
+                </button>
                 <button type="button" id="btn-auto-assemble" class="btn btn-accent">
-                  Auto-Assemble Missing Drivers from Location
+                  Auto-Assemble from Location
                 </button>
                 <button type="button" id="btn-open-pos-parser" class="btn btn-secondary">
-                  Import / Paste POS Sales
+                  Paste POS Sales
                 </button>
               </div>
             </div>
             <p class="helper-note">
-              <strong>Partial-Input Workflow:</strong> Pick or type any Indian city/locality/PIN below and click <em>Auto-Assemble Missing Drivers from Location</em> to generate a location-calibrated baseline model immediately, then refine any assumptions you have quotes for.
+              <strong>Express Mode</strong> highlights the essential drivers for rapid entry. Switch to <em>All Fields</em> anytime to inspect or customize individual utility, admin, tax, and borrower line items.
             </p>
           </div>
 
-          <form id="feasibility-form" novalidate aria-labelledby="page-title">
+          <form id="feasibility-form" data-density="express" novalidate aria-labelledby="page-title">
             <div class="form-grid">
               <!-- Group A: Business & Location Hierarchy -->
               <fieldset class="card form-section">
-                <legend>A. Business Concept &amp; Location Hierarchy</legend>
+                <legend>A. Business Concept &amp; Location</legend>
 
                 <div class="field-row two-col">
                   <div class="field">
@@ -149,12 +181,12 @@
                   </div>
                   <div class="field">
                     <label for="customLocation">Custom Location / Catchment Name</label>
-                    <span id="hint-customLocation" class="hint">Type any city, neighbourhood, or corridor (e.g., "Guntur", "Baner, Pune", "OMR Chennai").</span>
+                    <span id="hint-customLocation" class="hint">Type any city/corridor (e.g., "Guntur", "OMR Chennai"), then click Auto-Assemble.</span>
                     <input type="text" id="customLocation" name="customLocation" aria-describedby="hint-customLocation">
                   </div>
                 </div>
 
-                <div class="field-row three-col">
+                <div class="field-row three-col advanced-field">
                   <div class="field">
                     <label for="city">City / Town</label>
                     <input type="text" id="city" name="city" autocomplete="address-level2">
@@ -172,7 +204,7 @@
 
                 <div class="field-row two-col">
                   <div class="field">
-                    <label for="archetype">Micro-Market Archetype (for Custom Fallback)</label>
+                    <label for="archetype">Micro-Market Archetype</label>
                     <select id="archetype" name="archetype">
                       <option value="auto">Auto-Detect from Location Text</option>
                       <option value="metro_prime">Metro Prime High-Street</option>
@@ -184,11 +216,11 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label for="areaClassification">Statutory Area Tag (Affects PMEGP Subsidy)</label>
+                    <label for="areaClassification">Statutory Area Tag (PMEGP Subsidy)</label>
                     <select id="areaClassification" name="areaClassification">
-                      <option value="urban">Urban</option>
+                      <option value="urban">Urban (15%–25% PMEGP)</option>
                       <option value="suburban">Suburban / Town</option>
-                      <option value="rural">Rural / Panchayat</option>
+                      <option value="rural">Rural / Panchayat (25%–35% PMEGP)</option>
                     </select>
                   </div>
                 </div>
@@ -202,7 +234,7 @@
 
               <!-- Group B: Premises & Demand Drivers -->
               <fieldset class="card form-section">
-                <legend>B. Premises, Capacity &amp; Revenue Drivers</legend>
+                <legend>B. Premises, Demand &amp; Revenue Drivers</legend>
 
                 <div class="field-row two-col">
                   <div class="field">
@@ -217,28 +249,28 @@
                 </div>
 
                 <div class="radio-group-row">
-                  <span class="group-label">Revenue Input Method:</span>
+                  <span class="group-label">Revenue Mode:</span>
                   <div class="radio-inline">
                     <input type="radio" id="revModeTicket" name="revenueMode" value="ticket_covers" checked>
-                    <label for="revModeTicket">Average Bill × Customers/Day</label>
+                    <label for="revModeTicket">Bill × Customers/Day</label>
                   </div>
                   <div class="radio-inline">
                     <input type="radio" id="revModePos" name="revenueMode" value="pos_run_rate">
-                    <label for="revModePos">Historical POS Run-Rate (Bengaluru Pattern)</label>
+                    <label for="revModePos">Historical POS Run-Rate</label>
                   </div>
                 </div>
 
                 <div id="ticket-mode-fields" class="field-row three-col">
                   <div class="field">
-                    <label for="avgBill">Average Bill (₹ / customer)</label>
+                    <label for="avgBill">Average Bill (₹)</label>
                     <input type="number" id="avgBill" name="avgBill" min="0" step="5">
                   </div>
                   <div class="field">
-                    <label for="customersPerDay">Customers / Orders per Day</label>
+                    <label for="customersPerDay">Customers / Day</label>
                     <input type="number" id="customersPerDay" name="customersPerDay" min="0" step="1">
                   </div>
-                  <div class="field">
-                    <label for="operatingDaysMonth">Operating Days / Month</label>
+                  <div class="field advanced-field">
+                    <label for="operatingDaysMonth">Op. Days / Month</label>
                     <input type="number" id="operatingDaysMonth" name="operatingDaysMonth" min="1" max="31" step="1">
                   </div>
                 </div>
@@ -254,55 +286,55 @@
                   </div>
                 </div>
 
-                <div class="field-row two-col">
+                <div class="field-row three-col">
                   <div class="field">
-                    <label for="annualOperatingDays">Annual Operating Days (360 or 365)</label>
-                    <input type="number" id="annualOperatingDays" name="annualOperatingDays" min="1" max="366" step="1">
+                    <label for="foodCostPct">Food / COGS (%)</label>
+                    <input type="number" id="foodCostPct" name="foodCostPct" min="0" max="95" step="0.01">
                   </div>
                   <div class="field">
-                    <label for="foodCostPct">Food / Raw Material Cost (% of Revenue)</label>
-                    <input type="number" id="foodCostPct" name="foodCostPct" min="0" max="95" step="0.01">
+                    <label for="aggregatorPct">Card &amp; Aggregator (%)</label>
+                    <input type="number" id="aggregatorPct" name="aggregatorPct" min="0" max="50" step="0.01">
+                  </div>
+                  <div class="field advanced-field">
+                    <label for="annualOperatingDays">Annual Days (360/365)</label>
+                    <input type="number" id="annualOperatingDays" name="annualOperatingDays" min="1" max="366" step="1">
                   </div>
                 </div>
 
-                <div class="field-row two-col">
-                  <div class="field">
-                    <label for="aggregatorPct">Card &amp; Delivery Aggregator Fee (% of Rev)</label>
-                    <input type="number" id="aggregatorPct" name="aggregatorPct" min="0" max="50" step="0.01">
+                <div class="field-row checkbox-stack">
+                  <div class="check-item">
+                    <input type="checkbox" id="applyGstLeakage" name="applyGstLeakage">
+                    <label for="applyGstLeakage">Include 18% Non-ITC GST Leakage (Rent + Aggregator)</label>
                   </div>
-                  <div class="field checkbox-stack">
-                    <div class="check-item">
-                      <input type="checkbox" id="applyGstLeakage" name="applyGstLeakage">
-                      <label for="applyGstLeakage">Include 18% Non-ITC GST Leakage (Rent + Aggregator)</label>
-                    </div>
-                    <div class="check-item">
-                      <input type="checkbox" id="applyRampUp" name="applyRampUp">
-                      <label for="applyRampUp">Apply Year-1 Demand Ramp-Up (87.5% avg)</label>
-                    </div>
+                  <div class="check-item">
+                    <input type="checkbox" id="applyRampUp" name="applyRampUp">
+                    <label for="applyRampUp">Apply Year-1 Demand Ramp-Up (87.5% avg realization)</label>
                   </div>
                 </div>
               </fieldset>
 
               <!-- Group C: Monthly Operating Costs -->
               <fieldset class="card form-section">
-                <legend>C. Monthly Operating Expenses (₹ Lakh / Month)</legend>
+                <legend>C. Core Monthly Operating Costs (₹ Lakh / Month)</legend>
 
                 <div class="field-row three-col">
                   <div class="field">
                     <label for="rentMonthly">Monthly Rent (₹ L)</label>
                     <input type="number" id="rentMonthly" name="rentMonthly" min="0" step="0.01">
-                  </div>
-                  <div class="field">
-                    <label for="camMonthly">CAM / Maintenance (₹ L)</label>
-                    <input type="number" id="camMonthly" name="camMonthly" min="0" step="0.005">
+                    <span class="rupee-equiv" id="equiv-rentMonthly"></span>
                   </div>
                   <div class="field">
                     <label for="payrollMonthly">Staff Payroll (₹ L)</label>
                     <input type="number" id="payrollMonthly" name="payrollMonthly" min="0" step="0.01">
+                    <span class="rupee-equiv" id="equiv-payrollMonthly"></span>
+                  </div>
+                  <div class="field advanced-field">
+                    <label for="camMonthly">CAM / Maint. (₹ L)</label>
+                    <input type="number" id="camMonthly" name="camMonthly" min="0" step="0.005">
                   </div>
                 </div>
 
-                <div class="field-row three-col">
+                <div class="field-row three-col advanced-field">
                   <div class="field">
                     <label for="electricityMonthly">Electricity (₹ L)</label>
                     <input type="number" id="electricityMonthly" name="electricityMonthly" min="0" step="0.01">
@@ -317,13 +349,13 @@
                   </div>
                 </div>
 
-                <div class="field-row four-col">
+                <div class="field-row four-col advanced-field">
                   <div class="field">
-                    <label for="licencesAccPosInsMonthly">Licences/Acc/POS/Ins (₹ L)</label>
+                    <label for="licencesAccPosInsMonthly">Licences/POS/Ins (₹ L)</label>
                     <input type="number" id="licencesAccPosInsMonthly" name="licencesAccPosInsMonthly" min="0" step="0.01">
                   </div>
                   <div class="field">
-                    <label for="repairsMonthly">Repairs &amp; Maint. (₹ L)</label>
+                    <label for="repairsMonthly">Repairs (₹ L)</label>
                     <input type="number" id="repairsMonthly" name="repairsMonthly" min="0" step="0.01">
                   </div>
                   <div class="field">
@@ -339,42 +371,44 @@
 
               <!-- Group D: Project Cost, Financing & Borrower Profile -->
               <fieldset class="card form-section">
-                <legend>D. Project Cost, Financing &amp; Borrower Profile</legend>
+                <legend>D. Project Capital, Financing &amp; Borrower Profile</legend>
 
                 <div class="field-row four-col">
                   <div class="field">
-                    <label for="capexLakhs">Fit-out &amp; Equip Capex (₹ L)</label>
+                    <label for="capexLakhs">Capex / Fit-Out (₹ L)</label>
                     <input type="number" id="capexLakhs" name="capexLakhs" min="0" step="0.25">
-                  </div>
-                  <div class="field">
-                    <label for="depositLakhs">Lease Deposit (₹ L)</label>
-                    <input type="number" id="depositLakhs" name="depositLakhs" min="0" step="0.25">
-                  </div>
-                  <div class="field">
-                    <label for="preOpLakhs">Pre-Op &amp; Licences (₹ L)</label>
-                    <input type="number" id="preOpLakhs" name="preOpLakhs" min="0" step="0.25">
+                    <span class="rupee-equiv" id="equiv-capexLakhs"></span>
                   </div>
                   <div class="field">
                     <label for="workingCapLakhs">Working Capital (₹ L)</label>
                     <input type="number" id="workingCapLakhs" name="workingCapLakhs" min="0" step="0.25">
+                    <span class="rupee-equiv" id="equiv-workingCapLakhs"></span>
+                  </div>
+                  <div class="field advanced-field">
+                    <label for="depositLakhs">Lease Deposit (₹ L)</label>
+                    <input type="number" id="depositLakhs" name="depositLakhs" min="0" step="0.25">
+                  </div>
+                  <div class="field advanced-field">
+                    <label for="preOpLakhs">Pre-Op &amp; Licences (₹ L)</label>
+                    <input type="number" id="preOpLakhs" name="preOpLakhs" min="0" step="0.25">
                   </div>
                 </div>
 
                 <div class="field-row four-col">
                   <div class="field">
-                    <label for="promoterPct">Promoter Margin (%)</label>
+                    <label for="promoterPct">Promoter Equity (%)</label>
                     <input type="number" id="promoterPct" name="promoterPct" min="0" max="100" step="1">
                   </div>
                   <div class="field">
-                    <label for="interestRate">Interest Rate (% p.a.)</label>
+                    <label for="interestRate">Loan Rate (% p.a.)</label>
                     <input type="number" id="interestRate" name="interestRate" min="0" max="30" step="0.1">
                   </div>
-                  <div class="field">
-                    <label for="loanTenureYears">Loan Tenure (Years)</label>
+                  <div class="field advanced-field">
+                    <label for="loanTenureYears">Tenure (Years)</label>
                     <input type="number" id="loanTenureYears" name="loanTenureYears" min="1" max="15" step="1">
                   </div>
-                  <div class="field">
-                    <label for="taxRate">Tax Provision (%)</label>
+                  <div class="field advanced-field">
+                    <label for="taxRate">Tax Rate (%)</label>
                     <input type="number" id="taxRate" name="taxRate" min="0" max="50" step="1">
                   </div>
                 </div>
@@ -388,6 +422,22 @@
                     </select>
                   </div>
                   <div class="field">
+                    <label for="specialCategory">Scheme Category (Voluntary)</label>
+                    <select id="specialCategory" name="specialCategory">
+                      <option value="general">General Category</option>
+                      <option value="woman">Woman Entrepreneur (≥51%)</option>
+                      <option value="sc_st">SC / ST Entrepreneur (≥51%)</option>
+                      <option value="obc_minority_ex">OBC / Minority / Ex-Serviceman</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="promoterExperienceYears">Promoter Experience (Yrs)</label>
+                    <input type="number" id="promoterExperienceYears" name="promoterExperienceYears" min="0" max="50" step="0.5">
+                  </div>
+                </div>
+
+                <div class="field-row three-col advanced-field">
+                  <div class="field">
                     <label for="entityType">Entity Constitution</label>
                     <select id="entityType" name="entityType">
                       <option value="proprietorship">Sole Proprietorship</option>
@@ -396,32 +446,16 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label for="specialCategory">Borrower Scheme Category (Voluntary)</label>
-                    <select id="specialCategory" name="specialCategory">
-                      <option value="general">General Category</option>
-                      <option value="woman">Woman Entrepreneur (≥51% stake)</option>
-                      <option value="sc_st">SC / ST Entrepreneur (≥51% stake)</option>
-                      <option value="obc_minority_ex">OBC / Minority / Ex-Serviceman / NER</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="field-row three-col">
-                  <div class="field">
-                    <label for="promoterExperienceYears">Promoter Relevant Experience (Years)</label>
-                    <input type="number" id="promoterExperienceYears" name="promoterExperienceYears" min="0" max="50" step="0.5">
-                  </div>
-                  <div class="field">
                     <label for="scoringMode">Scoring Model Mode</label>
                     <select id="scoringMode" name="scoringMode">
-                      <option value="algorithmic_v2">Algorithmic Rubric v2.0 (Live Inputs)</option>
-                      <option value="legacy_backtest">Legacy Report Override (If Case Preset)</option>
+                      <option value="algorithmic_v2">Algorithmic Rubric v2.0 (Live)</option>
+                      <option value="legacy_backtest">Legacy Report Override (Preset)</option>
                     </select>
                   </div>
                   <div class="field checkbox-stack">
                     <div class="check-item">
                       <input type="checkbox" id="priorTarunRepaid" name="priorTarunRepaid">
-                      <label for="priorTarunRepaid">Prior MUDRA Tarun Loan Repaid (for Tarun Plus)</label>
+                      <label for="priorTarunRepaid">Prior MUDRA Tarun Repaid</label>
                     </div>
                   </div>
                 </div>
@@ -429,10 +463,10 @@
             </div>
 
             <div class="form-footer-bar">
-              <button type="button" id="btn-reset-defaults" class="btn btn-secondary">Reset to Default Template</button>
+              <button type="button" id="btn-reset-defaults" class="btn btn-secondary">Reset Defaults</button>
               <div class="form-submit-group">
-                <button type="submit" class="btn btn-primary">Analyze Model &amp; Save to History</button>
-                <button type="button" id="btn-jump-insights" class="btn btn-accent">View Insights &amp; Charts →</button>
+                <button type="submit" class="btn btn-primary">Analyze &amp; Save to History</button>
+                <button type="button" id="btn-jump-insights" class="btn btn-accent">Explore Insights &amp; What-If Sliders →</button>
               </div>
             </div>
           </form>
@@ -442,13 +476,54 @@
       <!-- TAB 2: INSIGHTS & FINANCIAL MODEL -->
       <section role="tabpanel" id="panel-insights" aria-labelledby="tab-insights" class="tab-panel" hidden>
         <div class="panel-body">
+          <!-- Interactive What-If Sandbox Strip -->
+          <article class="card sandbox-card">
+            <div class="section-header-inline">
+              <div>
+                <h2>Interactive What-If Simulator</h2>
+                <p class="helper-note">Slide core operational levers here to watch revenue, break-even, PAT, DSCR, and scores recalculate in real time.</p>
+              </div>
+              <button type="button" id="btn-save-sandbox" class="btn btn-primary btn-sm">Save Tweak to History</button>
+            </div>
+            <div class="sandbox-grid">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="sim-customers">Customers / Day</label>
+                  <strong id="sim-customers-val">170</strong>
+                </div>
+                <input type="range" id="sim-customers" min="30" max="400" step="5" value="170">
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="sim-bill">Average Bill (₹)</label>
+                  <strong id="sim-bill-val">₹450</strong>
+                </div>
+                <input type="range" id="sim-bill" min="100" max="1200" step="10" value="450">
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="sim-rent">Monthly Rent (₹ L)</label>
+                  <strong id="sim-rent-val">₹1.90 L</strong>
+                </div>
+                <input type="range" id="sim-rent" min="0.15" max="5.0" step="0.05" value="1.90">
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="sim-food">Food / COGS (%)</label>
+                  <strong id="sim-food-val">30.1%</strong>
+                </div>
+                <input type="range" id="sim-food" min="18" max="70" step="0.5" value="30.07">
+              </div>
+            </div>
+          </article>
+
           <div class="verdict-card card">
             <div class="verdict-header">
               <h2>Executive Feasibility Verdict</h2>
               <div class="verdict-actions">
-                <button type="button" id="btn-copy-ai-prompt" class="btn btn-secondary">Copy Grounded AI Prompt</button>
-                <button type="button" id="btn-export-markdown" class="btn btn-secondary">Download Report (.md)</button>
-                <button type="button" id="btn-export-csv" class="btn btn-secondary">Download Financials (.csv)</button>
+                <button type="button" id="btn-copy-ai-prompt" class="btn btn-secondary btn-sm">Copy Grounded AI Prompt</button>
+                <button type="button" id="btn-export-markdown" class="btn btn-secondary btn-sm">Download Report (.md)</button>
+                <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Download Financials (.csv)</button>
               </div>
             </div>
             <p id="insights-verdict" class="verdict-text"></p>
@@ -565,6 +640,11 @@
               <div id="swot-grid" class="swot-grid"></div>
             </article>
           </div>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn btn-secondary" data-jump-tab="tab-inputs">← Back to Inputs</button>
+            <button type="button" class="btn btn-primary" data-jump-tab="tab-credit">Next: AI Score &amp; Credit Advisory →</button>
+          </div>
         </div>
       </section>
 
@@ -597,6 +677,8 @@
                 </div>
               </div>
 
+              <div id="score-bars-host" class="score-bars-host"></div>
+
               <div tabindex="0" role="region" aria-labelledby="cap-scoring" class="table-wrapper">
                 <table>
                   <caption id="cap-scoring">Five-Factor Scoring Breakdown (30 / 25 / 20 / 15 / 10 Weights)</caption>
@@ -615,7 +697,8 @@
             <article class="card">
               <h3>Indicative Funding &amp; Capital Structure</h3>
               <dl id="dl-funding-summary" class="kv-list"></dl>
-              <h4>Pre-Sanction &amp; Licensing Checklist</h4>
+              <h4>Pre-Sanction &amp; Licensing Readiness Checklist</h4>
+              <p class="helper-note">Check off documents as you gather them for lender submission.</p>
               <ul id="list-credit-checklist" class="checklist-ul"></ul>
             </article>
           </div>
@@ -630,6 +713,11 @@
             </div>
             <div id="credit-pathways-grid" class="pathways-grid"></div>
           </article>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn btn-secondary" data-jump-tab="tab-insights">← Back to Financial Model</button>
+            <button type="button" class="btn btn-primary" data-jump-tab="tab-compare">Next: Compare Two Locations →</button>
+          </div>
         </div>
       </section>
 
@@ -684,6 +772,11 @@
               </table>
             </div>
           </article>
+
+          <div class="step-nav-footer">
+            <button type="button" class="btn btn-secondary" data-jump-tab="tab-credit">← Back to Credit Advisory</button>
+            <button type="button" class="btn btn-primary" data-jump-tab="tab-history">Next: Saved History &amp; Backup →</button>
+          </div>
         </div>
       </section>
 
